@@ -1,0 +1,15 @@
+{
+  "name": "thiqa-store",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "seed": "node scripts/make-seed.mjs",
+    "db:init:local": "wrangler d1 execute thiqa-store-db --local --file=schema.sql && node scripts/make-seed.mjs && wrangler d1 execute thiqa-store-db --local --file=seed.sql",
+    "db:init:remote": "wrangler d1 execute thiqa-store-db --remote --file=schema.sql && node scripts/make-seed.mjs && wrangler d1 execute thiqa-store-db --remote --file=seed.sql",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.173.1"
+  }
+}

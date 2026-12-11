@@ -112,19 +112,30 @@
 <body class="min-h-screen bg-slate-100 text-slate-800 dark:bg-navy-950 dark:text-slate-100 transition-colors">
 
 <!-- ===================== شاشة القفل ===================== -->
-<div id="lockScreen" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-4 bg-gradient-to-br from-navy-950 via-navy-900 to-navy-800">
+<div id="lockScreen" class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-gradient-to-br from-navy-950 via-navy-900 to-navy-800">
   <div class="absolute inset-0 opacity-20" style="background-image:radial-gradient(circle at 20% 20%,#d4af37 0,transparent 35%),radial-gradient(circle at 80% 80%,#22d3ee 0,transparent 35%)"></div>
-  <form id="lockForm" class="relative w-full max-w-sm rounded-3xl bg-white/10 glass border border-white/15 p-8 text-center shadow-2xl">
+  <div id="bootLoader" class="relative text-center text-slate-300">
+    <div class="mx-auto w-12 h-12 rounded-full border-4 border-gold-400/30 border-t-gold-400 animate-spin"></div>
+    <p class="mt-4 text-sm font-bold">جاري الاتصال بالخادم...</p>
+  </div>
+  <form id="lockForm" class="hidden relative w-full max-w-sm rounded-3xl bg-white/10 glass border border-white/15 p-8 text-center shadow-2xl">
     <div class="mx-auto w-20 h-20 rounded-2xl bg-navy-900 border-2 border-gold-400 flex items-center justify-center shadow-glow">
       <svg viewBox="0 0 64 64" class="w-12 h-12"><path d="M32 6l20 8v15c0 14-9 23-20 28C21 52 12 43 12 29V14z" fill="#d4af37"/><path d="M23 31l7 7 12-13" stroke="#0b1b3a" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </div>
     <h1 class="mt-5 text-3xl font-black gold-text">ثقة ستور</h1>
     <p class="text-slate-300 text-sm mt-1">لوحة إدارة الاشتراكات والضمانات</p>
-    <div class="relative mt-6">
-      <input id="lockPass" type="password" autocomplete="current-password" placeholder="كلمة المرور" class="w-full rounded-xl bg-white/10 border border-white/20 text-white placeholder-slate-400 px-4 py-3 text-center focus:outline-none focus:ring-2 focus:ring-gold-400">
+    <div class="mt-6 space-y-3">
+      <div class="relative">
+        <i data-lucide="user" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+        <input id="lockUser" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="اسم المستخدم" required class="w-full rounded-xl bg-white/10 border border-white/20 text-white placeholder-slate-400 pr-10 pl-4 py-3 focus:outline-none focus:ring-2 focus:ring-gold-400">
+      </div>
+      <div class="relative">
+        <i data-lucide="key-round" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+        <input id="lockPass" type="password" autocomplete="current-password" placeholder="كلمة المرور" required class="w-full rounded-xl bg-white/10 border border-white/20 text-white placeholder-slate-400 pr-10 pl-4 py-3 focus:outline-none focus:ring-2 focus:ring-gold-400">
+      </div>
     </div>
-    <p id="lockErr" class="hidden text-rose-300 text-sm mt-2">كلمة المرور غير صحيحة</p>
-    <button class="mt-4 w-full rounded-xl bg-gradient-to-l from-gold-400 to-gold-500 text-navy-950 font-extrabold py-3 hover:brightness-110 transition flex items-center justify-center gap-2"><i data-lucide="lock-open"></i> دخول</button>
+    <p id="lockErr" class="hidden text-rose-300 text-sm mt-3 leading-6"></p>
+    <button id="lockBtn" class="mt-4 w-full rounded-xl bg-gradient-to-l from-gold-400 to-gold-500 text-navy-950 font-extrabold py-3 hover:brightness-110 transition flex items-center justify-center gap-2"><i data-lucide="lock-open"></i> دخول</button>
     <p class="text-slate-400 text-xs mt-5">بإشراف المالك: محمد هيثم</p>
   </form>
 </div>
@@ -163,8 +174,8 @@
       <button id="settingsBtn" class="w-10 h-10 rounded-xl flex items-center justify-center hover:bg-slate-100 dark:hover:bg-white/10 transition" title="الإعدادات والنسخ الاحتياطي">
         <i data-lucide="settings" class="!w-5 !h-5"></i>
       </button>
-      <button id="lockNowBtn" class="hidden w-10 h-10 rounded-xl items-center justify-center hover:bg-slate-100 dark:hover:bg-white/10 transition" title="قفل اللوحة">
-        <i data-lucide="lock" class="!w-5 !h-5"></i>
+      <button id="logoutBtn" class="w-10 h-10 rounded-xl flex items-center justify-center hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/10 transition" title="تسجيل الخروج">
+        <i data-lucide="log-out" class="!w-5 !h-5"></i>
       </button>
       <button id="addBtn" class="h-10 px-3 sm:px-4 rounded-xl bg-gradient-to-l from-navy-800 to-navy-900 dark:from-gold-400 dark:to-gold-500 text-white dark:text-navy-950 font-bold flex items-center gap-2 shadow-lg hover:brightness-110 transition">
         <i data-lucide="user-plus" class="!w-5 !h-5"></i><span class="hidden sm:inline">مشترك جديد</span>
@@ -210,7 +221,14 @@
   </div>
 </main>
 
-<footer class="text-center text-xs text-slate-500 dark:text-slate-500 pb-6">© <span id="year"></span> ثقة ستور — Thiqa Store · البيانات محفوظة محلياً على هذا الجهاز، احرص على أخذ نسخة احتياطية دورياً.</footer>
+<footer class="text-center text-xs text-slate-500 dark:text-slate-500 pb-6">© <span id="year"></span> ثقة ستور — Thiqa Store · <span class="inline-flex items-center gap-1"><span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-500"></span><span id="syncText">البيانات متزامنة سحابياً</span></span></footer>
+
+<!-- تنبيه تغيير كلمة المرور الافتراضية -->
+<div id="mustChangeBar" class="hidden fixed bottom-4 right-4 left-4 sm:left-auto sm:max-w-md z-[45] rounded-2xl bg-amber-500 text-navy-950 shadow-2xl px-4 py-3 items-center gap-3 font-bold text-sm">
+  <i data-lucide="shield-alert" class="!w-6 !h-6 shrink-0"></i>
+  <span class="flex-1">أنت تستخدم كلمة المرور الافتراضية. يُنصح بتغييرها فوراً.</span>
+  <button id="mustChangeGo" class="shrink-0 rounded-xl bg-navy-900 text-white px-3 py-1.5">تغيير</button>
+</div>
 
 <!-- ===================== نافذة إضافة / تعديل ===================== -->
 <div id="formModal" class="modal hidden fixed inset-0 z-50 bg-navy-950/60 glass items-end sm:items-center justify-center p-0 sm:p-4">
@@ -330,13 +348,14 @@
       </section>
 
       <section>
-        <h4 class="font-extrabold mb-1 flex items-center gap-2"><i data-lucide="shield-check" class="text-gold-500"></i> قفل اللوحة بكلمة مرور</h4>
-        <p id="passState" class="text-xs text-slate-500 dark:text-slate-400 mb-3"></p>
+        <h4 class="font-extrabold mb-1 flex items-center gap-2"><i data-lucide="key-round" class="text-gold-500"></i> تغيير كلمة المرور</h4>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">المستخدم الحالي: <b id="whoami" dir="ltr"></b> — عند التغيير سيتم تسجيل الخروج من جميع الأجهزة الأخرى.</p>
         <form id="passForm" class="grid sm:grid-cols-2 gap-2">
-          <input id="newPass" type="password" autocomplete="new-password" placeholder="كلمة المرور الجديدة" class="rounded-xl bg-slate-50 dark:bg-navy-950 border border-slate-200 dark:border-white/10 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-gold-400">
-          <input id="newPass2" type="password" autocomplete="new-password" placeholder="تأكيد كلمة المرور" class="rounded-xl bg-slate-50 dark:bg-navy-950 border border-slate-200 dark:border-white/10 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-gold-400">
-          <button class="rounded-xl bg-navy-900 dark:bg-gold-400 text-white dark:text-navy-950 font-bold py-2.5">حفظ كلمة المرور</button>
-          <button type="button" id="removePass" class="rounded-xl border border-rose-300 text-rose-600 dark:border-rose-500/40 font-bold py-2.5">إلغاء القفل</button>
+          <input type="text" autocomplete="username" id="pfUser" class="hidden" tabindex="-1" aria-hidden="true">
+          <input id="curPass" type="password" autocomplete="current-password" placeholder="كلمة المرور الحالية" required class="sm:col-span-2 rounded-xl bg-slate-50 dark:bg-navy-950 border border-slate-200 dark:border-white/10 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-gold-400">
+          <input id="newPass" type="password" autocomplete="new-password" placeholder="كلمة المرور الجديدة (6 أحرف على الأقل)" required minlength="6" class="rounded-xl bg-slate-50 dark:bg-navy-950 border border-slate-200 dark:border-white/10 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-gold-400">
+          <input id="newPass2" type="password" autocomplete="new-password" placeholder="تأكيد كلمة المرور الجديدة" required minlength="6" class="rounded-xl bg-slate-50 dark:bg-navy-950 border border-slate-200 dark:border-white/10 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-gold-400">
+          <button class="sm:col-span-2 rounded-xl bg-navy-900 dark:bg-gold-400 text-white dark:text-navy-950 font-bold py-2.5 flex items-center justify-center gap-2"><i data-lucide="save"></i> حفظ كلمة المرور الجديدة</button>
         </form>
       </section>
 
@@ -379,7 +398,7 @@
    ===================================================================== */
 
 const STORE = { name: 'ثقة ستور', nameEn: 'Thiqa Store', owner: 'محمد هيثم' };
-const KEYS = { subs: 'thiqa_subs_v1', settings: 'thiqa_settings_v1', theme: 'thiqa_theme', session: 'thiqa_unlocked' };
+const KEYS = { theme: 'thiqa_theme' }; // تفضيل المظهر فقط يُحفظ محلياً — كل البيانات في السحابة
 
 const DEFAULT_CATS = [
   { name: 'Gemini', color: '#4285F4' },
@@ -439,21 +458,47 @@ function fmtPrice(s) {
 const cleanInsta = v => String(v || '').trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/[/?#].*$/, '').replace(/^@+/, '').replace(/\s+/g, '');
 
 /* ---------------- التخزين ---------------- */
-function loadJSON(k, fb) { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? fb; } catch (e) { return fb; } }
-let subs = loadJSON(KEYS.subs, []);
-if (!Array.isArray(subs)) subs = [];
-let settings = Object.assign({ customCats: [], counter: 0, passHash: null }, loadJSON(KEYS.settings, {}));
-function save() {
+/* ---------------- الاتصال بالخادم (Cloudflare Worker + D1) ---------------- */
+let subs = [];            // نسخة في الذاكرة فقط من بيانات الخادم
+let customCats = [];      // [{id, name}]
+let me = null;            // {username, mustChange}
+let searchIds = null;     // نتائج البحث من الخادم (Set) أو null
+
+class ApiError extends Error { constructor(status, msg, data) { super(msg); this.status = status; this.data = data; } }
+async function api(path, { method = 'GET', body } = {}) {
+  let res;
   try {
-    localStorage.setItem(KEYS.subs, JSON.stringify(subs));
-    localStorage.setItem(KEYS.settings, JSON.stringify(settings));
-  } catch (e) { toast('تعذّر الحفظ: مساحة التخزين ممتلئة', 'error'); }
+    res = await fetch('/api' + path, {
+      method, credentials: 'same-origin', cache: 'no-store',
+      headers: body !== undefined ? { 'Content-Type': 'application/json' } : {},
+      body: body !== undefined ? JSON.stringify(body) : undefined
+    });
+  } catch (e) {
+    setSync(false);
+    throw new ApiError(0, 'تعذّر الاتصال بالخادم — تحقق من الإنترنت');
+  }
+  let data = {};
+  try { data = await res.json(); } catch (e) {}
+  setSync(true);
+  if (res.status === 401 && path !== '/login') { me = null; showLogin(); }
+  if (!res.ok) throw new ApiError(res.status, data.error || `خطأ ${res.status}`, data);
+  return data;
+}
+function setSync(ok) {
+  $('#syncDot').className = `w-2 h-2 rounded-full ${ok ? 'bg-emerald-500' : 'bg-rose-500 pulse-dot'}`;
+  $('#syncText').textContent = ok ? 'البيانات متزامنة سحابياً' : 'غير متصل بالخادم';
+}
+async function loadData() {
+  const [a, b] = await Promise.all([api('/subscribers'), api('/categories')]);
+  subs = a.subscribers; customCats = b.categories;
+  renderAll();
 }
 
 /* ---------------- الأصناف ---------------- */
 function colorFor(name) { let h = 0; for (const c of String(name)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return PALETTE[h % PALETTE.length]; }
 function allCats() {
-  const list = [...DEFAULT_CATS, ...settings.customCats.map(n => ({ name: n, color: colorFor(n), custom: true }))];
+  const list = [...DEFAULT_CATS];
+  customCats.forEach(c => { if (!list.some(x => x.name.toLowerCase() === c.name.toLowerCase())) list.push({ name: c.name, color: colorFor(c.name), custom: true }); });
   subs.forEach(s => { if (s.category && !list.some(c => c.name === s.category)) list.push({ name: s.category, color: colorFor(s.category), custom: true }); });
   return list;
 }
@@ -552,6 +597,7 @@ function filtered() {
     if (ui.cat !== 'all' && s.category !== ui.cat) return false;
     if (ui.status !== 'all' && info(s).key !== ui.status) return false;
     if (!q) return true;
+    if (searchIds) return searchIds.has(s.id); // نتيجة البحث من الخادم
     return [s.name, s.email, s.instagram, s.serial, s.notes].some(v => String(v || '').toLowerCase().includes(q));
   });
   const by = {
@@ -639,7 +685,24 @@ document.addEventListener('click', e => {
   const s = subs.find(x => x.id === b.dataset.id); if (!s) return;
   ({ cert: openCert, remind: remind, edit: openForm, del: delSub })[b.dataset.act](s);
 });
-$('#search').addEventListener('input', e => { ui.q = e.target.value; renderList(); icons(); });
+let searchTimer = null, searchSeq = 0;
+$('#search').addEventListener('input', e => {
+  ui.q = e.target.value; searchIds = null;
+  renderList(); icons(); // نتيجة فورية من الذاكرة، ثم تأكيدها من الخادم
+  clearTimeout(searchTimer);
+  const q = ui.q.trim();
+  if (!q) return;
+  const seq = ++searchSeq;
+  searchTimer = setTimeout(async () => {
+    try {
+      const r = await api('/subscribers?q=' + encodeURIComponent(q));
+      if (seq !== searchSeq) return;
+      r.subscribers.forEach(s => { const i = subs.findIndex(x => x.id === s.id); if (i >= 0) subs[i] = s; else subs.push(s); });
+      searchIds = new Set(r.subscribers.map(s => s.id));
+      renderList(); icons();
+    } catch (err) {}
+  }, 300);
+});
 $('#catFilter').addEventListener('change', e => { ui.cat = e.target.value; renderList(); icons(); });
 $('#sortSel').addEventListener('change', e => { ui.sort = e.target.value; renderList(); icons(); });
 $('#addBtn').onclick = () => openForm(null);
@@ -664,13 +727,19 @@ function renderCatChips() {
   $('#addCatChip').onclick = () => { $('#newCatRow').classList.toggle('hidden'); $('#newCatRow').classList.add('flex'); $('#newCatInput').focus(); };
   icons();
 }
-function addCustomCat() {
+async function addCustomCat() {
   const name = $('#newCatInput').value.trim().replace(/\s+/g, ' ');
   if (!name) return;
-  if (!allCats().some(c => c.name.toLowerCase() === name.toLowerCase())) { settings.customCats.push(name); save(); }
+  const existing = allCats().find(c => c.name.toLowerCase() === name.toLowerCase());
+  if (!existing) {
+    try {
+      const r = await api('/categories', { method: 'POST', body: { name } });
+      if (!customCats.some(c => c.id === r.category.id)) customCats.push(r.category);
+    } catch (e) { return toast(e.message, 'error'); }
+  }
   form.cat = allCats().find(c => c.name.toLowerCase() === name.toLowerCase()).name;
   $('#newCatInput').value = ''; $('#newCatRow').classList.add('hidden'); $('#newCatRow').classList.remove('flex');
-  renderCatChips(); toast(`تمت إضافة الصنف "${name}"`);
+  renderCatChips(); renderFilters(); icons(); toast(existing ? `الصنف "${name}" موجود مسبقاً` : `تمت إضافة الصنف "${name}"`, existing ? 'info' : 'success');
 }
 $('#newCatSave').onclick = addCustomCat;
 $('#newCatInput').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addCustomCat(); } });
@@ -717,7 +786,7 @@ function openForm(s) {
   setTimeout(() => $('#fName').focus(), 60);
 }
 
-$('#subForm').addEventListener('submit', e => {
+$('#subForm').addEventListener('submit', async e => {
   e.preventDefault();
   const err = msg => { $('#formErr').textContent = msg; $('#formErr').classList.remove('hidden'); };
   const data = {
@@ -739,29 +808,31 @@ $('#subForm').addEventListener('submit', e => {
   if (data.email && !/^\S+@\S+\.\S+$/.test(data.email) && data.email.includes('@')) return err('صيغة البريد الإلكتروني غير صحيحة');
 
   const id = $('#fId').value;
-  if (id) {
-    const s = subs.find(x => x.id === id);
-    Object.assign(s, data, { updatedAt: Date.now() });
-    toast('تم تحديث بيانات المشترك');
-  } else {
-    settings.counter = (settings.counter || 0) + 1;
-    subs.push({ id: uid(), serial: newSerial(), ...data, createdAt: Date.now() });
-    toast('تمت إضافة المشترك بنجاح');
-  }
-  save(); closeModal('formModal'); renderAll();
+  const btn = $('#subForm button:not([type])'), html = btn.innerHTML;
+  btn.disabled = true; btn.innerHTML = '<i data-lucide="loader-circle" class="animate-spin"></i> جاري الحفظ...'; icons();
+  try {
+    if (id) {
+      const r = await api('/subscribers/' + encodeURIComponent(id), { method: 'PUT', body: data });
+      const i = subs.findIndex(x => x.id === id);
+      if (i >= 0) subs[i] = r.subscriber; else subs.push(r.subscriber);
+      toast('تم تحديث بيانات المشترك');
+    } else {
+      const r = await api('/subscribers', { method: 'POST', body: data });
+      subs.push(r.subscriber);
+      toast(`تمت إضافة المشترك — رقم الضمان ${r.subscriber.serial}`);
+    }
+    closeModal('formModal'); renderAll();
+  } catch (ex) {
+    if (ex.status !== 401) err(ex.message);
+  } finally { btn.disabled = false; btn.innerHTML = html; icons(); }
 });
-
-function newSerial() {
-  const year = new Date().getFullYear();
-  let n = settings.counter, serial;
-  do { serial = `THQ-${year}-${String(n).padStart(4, '0')}`; n++; } while (subs.some(s => s.serial === serial));
-  settings.counter = n - 1;
-  return serial;
-}
 
 async function delSub(s) {
   if (!(await confirmBox('حذف المشترك؟', `سيتم حذف "${s.name}" نهائياً. لا يمكن التراجع.`, 'حذف'))) return;
-  subs = subs.filter(x => x.id !== s.id); save(); renderAll(); toast('تم حذف المشترك', 'info');
+  try {
+    await api('/subscribers/' + encodeURIComponent(s.id), { method: 'DELETE' });
+    subs = subs.filter(x => x.id !== s.id); renderAll(); toast('تم حذف المشترك', 'info');
+  } catch (e) { if (e.status === 404) { subs = subs.filter(x => x.id !== s.id); renderAll(); } else toast(e.message, 'error'); }
 }
 
 /* =====================================================================
@@ -955,33 +1026,30 @@ function download(name, content, type) {
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 4000);
 }
-$('#exportJson').onclick = () => {
-  const data = { app: 'thiqa-store', version: 1, exportedAt: new Date().toISOString(), subscribers: subs, settings: { customCats: settings.customCats, counter: settings.counter } };
+$('#exportJson').onclick = async () => {
+  try { await loadData(); } catch (e) {} // تأكد من أحدث نسخة من الخادم
+  const data = { app: 'thiqa-store', version: 2, exportedAt: new Date().toISOString(), subscribers: subs, categories: customCats.map(c => c.name) };
   download(`thiqa-backup-${todayISO()}.json`, JSON.stringify(data, null, 2), 'application/json');
   toast('تم تنزيل النسخة الاحتياطية');
 };
 $('#importJson').addEventListener('change', async e => {
   const file = e.target.files[0]; e.target.value = '';
   if (!file) return;
+  let data, list;
   try {
-    const data = JSON.parse(await file.text());
-    const list = Array.isArray(data) ? data : data.subscribers;
+    data = JSON.parse(await file.text());
+    list = Array.isArray(data) ? data : data.subscribers;
     if (!Array.isArray(list)) throw new Error('bad');
-    const clean = list.filter(x => x && x.name && isISO(x.startDate) && isISO(x.endDate)).map(x => ({
-      id: x.id || uid(), serial: x.serial || '', name: String(x.name), email: x.email || '', instagram: cleanInsta(x.instagram),
-      category: x.category || 'غير محدد', startDate: x.startDate, endDate: x.endDate,
-      price: x.price === '' || x.price == null ? '' : Number(x.price), currency: x.currency === 'USD' ? 'USD' : 'IQD',
-      notes: x.notes || '', createdAt: x.createdAt || Date.now()
-    }));
-    if (!(await confirmBox('استعادة النسخة الاحتياطية؟', `سيتم استبدال البيانات الحالية (${subs.length} مشترك) بـ ${clean.length} مشترك من الملف.`, 'استعادة'))) return;
-    subs = clean;
-    if (data.settings) {
-      settings.customCats = [...new Set([...(settings.customCats || []), ...(data.settings.customCats || [])])];
-      settings.counter = Math.max(settings.counter || 0, data.settings.counter || 0);
-    }
-    subs.forEach(s => { if (!s.serial) { settings.counter++; s.serial = newSerial(); } });
-    save(); renderAll(); renderCustomCats(); toast(`تمت استعادة ${clean.length} مشترك بنجاح`);
-  } catch (err) { toast('الملف غير صالح أو تالف', 'error'); }
+  } catch (err) { return toast('الملف غير صالح أو تالف', 'error'); }
+  if (!(await confirmBox('استعادة النسخة الاحتياطية؟', `سيتم استبدال البيانات السحابية الحالية (${subs.length} مشترك) بـ ${list.length} مشترك من الملف.`, 'استعادة'))) return;
+  // يدعم نسخ الإصدار القديم (settings.customCats) والجديد (categories)
+  const categories = data.categories || (data.settings && data.settings.customCats) || [];
+  try {
+    const r = await api('/import', { method: 'POST', body: { subscribers: list, categories } });
+    await loadData();
+    toast(`تمت استعادة ${r.imported} مشترك بنجاح${r.skipped ? ` (تم تخطي ${r.skipped} سجل غير صالح)` : ''}`);
+    renderCustomCats();
+  } catch (err) { toast(err.message, 'error'); }
 });
 $('#exportCsv').onclick = () => {
   const cell = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
@@ -992,79 +1060,107 @@ $('#exportCsv').onclick = () => {
   toast('تم تصدير ملف Excel (CSV)');
 };
 $('#wipeAll').onclick = async () => {
-  if (!(await confirmBox('حذف كل البيانات؟', 'سيتم حذف جميع المشتركين نهائياً. ننصح بتنزيل نسخة احتياطية أولاً.', 'حذف الكل'))) return;
-  subs = []; save(); renderAll(); toast('تم حذف جميع البيانات', 'info');
+  if (!(await confirmBox('حذف كل البيانات؟', 'سيتم حذف جميع المشتركين نهائياً من قاعدة البيانات السحابية. ننصح بتنزيل نسخة احتياطية أولاً.', 'حذف الكل'))) return;
+  try { await api('/subscribers', { method: 'DELETE' }); subs = []; renderAll(); toast('تم حذف جميع البيانات', 'info'); }
+  catch (e) { toast(e.message, 'error'); }
 };
 
 /* =====================================================================
-   الإعدادات وكلمة المرور
+   الإعدادات وتسجيل الدخول (المصادقة تتم بالكامل على الخادم)
    ===================================================================== */
-async function hashPass(p) {
-  const text = 'thiqa-store::' + p;
-  if (window.crypto && crypto.subtle) {
-    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-    return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
-  }
-  let h = 5381; for (const c of text) h = ((h << 5) + h + c.charCodeAt(0)) | 0;
-  return 'x' + (h >>> 0).toString(16);
-}
 function renderCustomCats() {
   const el = $('#customCatList');
-  el.innerHTML = settings.customCats.length ? settings.customCats.map(n => `
-    <span class="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-sm font-bold" style="background:${colorFor(n)}1f;color:${colorFor(n)}">${esc(n)}
-      <button data-delcat="${esc(n)}" class="opacity-70 hover:opacity-100" title="حذف"><i data-lucide="x"></i></button></span>`).join('')
+  el.innerHTML = customCats.length ? customCats.map(c => `
+    <span class="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-sm font-bold" style="background:${colorFor(c.name)}1f;color:${colorFor(c.name)}">${esc(c.name)}
+      <button data-delcat="${c.id}" class="opacity-70 hover:opacity-100" title="حذف"><i data-lucide="x"></i></button></span>`).join('')
     : '<span class="text-sm text-slate-400">لا توجد أصناف مخصصة بعد</span>';
-  $$('[data-delcat]', el).forEach(b => b.onclick = () => {
-    settings.customCats = settings.customCats.filter(n => n !== b.dataset.delcat); save(); renderCustomCats(); renderAll();
+  $$('[data-delcat]', el).forEach(b => b.onclick = async () => {
+    try {
+      await api('/categories/' + b.dataset.delcat, { method: 'DELETE' });
+      customCats = customCats.filter(c => String(c.id) !== b.dataset.delcat); renderCustomCats(); renderAll();
+    } catch (e) { toast(e.message, 'error'); }
   });
   icons();
 }
-function renderPassState() {
-  $('#passState').textContent = settings.passHash ? '🔒 القفل مفعّل — سيُطلب إدخال كلمة المرور عند فتح اللوحة.' : '🔓 القفل غير مفعّل حالياً (اختياري).';
-  $('#removePass').classList.toggle('hidden', !settings.passHash);
-  $('#lockNowBtn').classList.toggle('hidden', !settings.passHash);
-  $('#lockNowBtn').classList.toggle('flex', !!settings.passHash);
+function openSettings() {
+  $('#whoami').textContent = me ? me.username : '';
+  $('#pfUser').value = me ? me.username : '';
+  renderCustomCats(); openModal('settingsModal');
 }
-$('#settingsBtn').onclick = () => { renderCustomCats(); renderPassState(); openModal('settingsModal'); };
+$('#settingsBtn').onclick = openSettings;
+$('#mustChangeGo').onclick = () => { openSettings(); setTimeout(() => $('#curPass').focus(), 100); };
 $('#passForm').addEventListener('submit', async e => {
   e.preventDefault();
-  const a = $('#newPass').value, b = $('#newPass2').value;
-  if (a.length < 4) return toast('كلمة المرور يجب أن تكون 4 أحرف على الأقل', 'error');
-  if (a !== b) return toast('كلمتا المرور غير متطابقتين', 'error');
-  settings.passHash = await hashPass(a); save();
-  sessionStorage.setItem(KEYS.session, '1');
-  $('#newPass').value = $('#newPass2').value = '';
-  renderPassState(); toast('تم تفعيل قفل اللوحة');
+  const cur = $('#curPass').value, a = $('#newPass').value, b = $('#newPass2').value;
+  if (a.length < 6) return toast('كلمة المرور الجديدة يجب أن تكون 6 أحرف على الأقل', 'error');
+  if (a !== b) return toast('كلمتا المرور الجديدتان غير متطابقتين', 'error');
+  try {
+    await api('/password', { method: 'POST', body: { currentPassword: cur, newPassword: a } });
+    $('#curPass').value = $('#newPass').value = $('#newPass2').value = '';
+    if (me) me.mustChange = false;
+    updateMustChange();
+    toast('تم تغيير كلمة المرور بنجاح');
+  } catch (err) { if (err.status !== 401) toast(err.message, 'error'); }
 });
-$('#removePass').onclick = async () => {
-  if (!(await confirmBox('إلغاء قفل اللوحة؟', 'لن يُطلب إدخال كلمة مرور عند فتح اللوحة.', 'إلغاء القفل'))) return;
-  settings.passHash = null; save(); renderPassState(); toast('تم إلغاء القفل', 'info');
-};
-function showLock() {
-  $('#lockScreen').classList.remove('hidden'); $('#lockScreen').classList.add('flex');
-  $('#lockPass').value = ''; setTimeout(() => $('#lockPass').focus(), 50);
+function updateMustChange() {
+  const bar = $('#mustChangeBar'), on = !!(me && me.mustChange);
+  bar.classList.toggle('hidden', !on); bar.classList.toggle('flex', on);
 }
-$('#lockNowBtn').onclick = () => { sessionStorage.removeItem(KEYS.session); showLock(); };
+
+function showLogin(msg) {
+  $$('.modal').forEach(m => { m.classList.add('hidden'); m.classList.remove('flex'); });
+  subs = []; customCats = [];
+  $('#lockScreen').classList.remove('hidden'); $('#lockScreen').classList.add('flex');
+  $('#bootLoader').classList.add('hidden');
+  $('#lockForm').classList.remove('hidden');
+  $('#lockPass').value = '';
+  $('#lockErr').classList.toggle('hidden', !msg); $('#lockErr').textContent = msg || '';
+  updateMustChange();
+  setTimeout(() => ($('#lockUser').value ? $('#lockPass') : $('#lockUser')).focus(), 50);
+  icons();
+}
+function hideLogin() {
+  $('#lockScreen').classList.add('hidden'); $('#lockScreen').classList.remove('flex');
+  $('#lockErr').classList.add('hidden');
+}
 $('#lockForm').addEventListener('submit', async e => {
   e.preventDefault();
-  if ((await hashPass($('#lockPass').value)) === settings.passHash) {
-    sessionStorage.setItem(KEYS.session, '1');
-    $('#lockScreen').classList.add('hidden'); $('#lockScreen').classList.remove('flex');
-    $('#lockErr').classList.add('hidden');
-  } else {
-    $('#lockErr').classList.remove('hidden');
+  const btn = $('#lockBtn'), html = btn.innerHTML;
+  btn.disabled = true; btn.innerHTML = '<i data-lucide="loader-circle" class="animate-spin"></i> جاري التحقق...'; icons();
+  try {
+    me = await api('/login', { method: 'POST', body: { username: $('#lockUser').value.trim(), password: $('#lockPass').value } });
+    $('#lockPass').value = '';
+    hideLogin(); updateMustChange();
+    await loadData();
+    toast(`أهلاً بك، ${me.username}`);
+  } catch (err) {
+    $('#lockErr').textContent = err.message; $('#lockErr').classList.remove('hidden');
     $('#lockForm').animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-10px)' }, { transform: 'translateX(10px)' }, { transform: 'translateX(0)' }], { duration: 300 });
-  }
+  } finally { btn.disabled = false; btn.innerHTML = html; icons(); }
 });
+$('#logoutBtn').onclick = async () => {
+  try { await api('/logout', { method: 'POST' }); } catch (e) {}
+  me = null; renderAll(); showLogin();
+};
 
 /* ---------------- التشغيل ---------------- */
 $('#year').textContent = new Date().getFullYear();
-if (settings.passHash && sessionStorage.getItem(KEYS.session) !== '1') showLock();
-renderPassState();
-renderAll();
-// تحديث الحالات تلقائياً عند تغيّر اليوم
+async function boot() {
+  try {
+    me = await api('/me');
+    hideLogin(); updateMustChange();
+    await loadData();
+  } catch (e) {
+    if (e.status !== 401) showLogin(e.message);
+  }
+}
+boot();
+// مزامنة تلقائية بين الأجهزة: عند العودة للصفحة وكل دقيقة
 let lastDay = todayISO();
-setInterval(() => { if (todayISO() !== lastDay) { lastDay = todayISO(); renderAll(); } }, 60000);
+const refresh = () => { if (me && !document.hidden && $$('.modal').every(m => m.classList.contains('hidden'))) loadData().catch(() => {}); };
+document.addEventListener('visibilitychange', refresh);
+window.addEventListener('focus', refresh);
+setInterval(() => { if (todayISO() !== lastDay) { lastDay = todayISO(); renderAll(); } refresh(); }, 60000);
 window.addEventListener('load', icons);
 </script>
 </body>
