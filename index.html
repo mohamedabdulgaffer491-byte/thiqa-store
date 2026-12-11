@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1b3a">
+<title>ثقة ستور | إدارة الاشتراكات والضمانات</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1b3a'/%3E%3Cpath d='M32 10l18 7v13c0 12-8 20-18 24-10-4-18-12-18-24V17z' fill='%23d4af37'/%3E%3Cpath d='M24 32l6 6 11-12' stroke='%230b1b3a' stroke-width='4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script>
+  // تطبيق الثيم قبل الرسم لتجنب الوميض
+  (function(){try{var t=localStorage.getItem('thiqa_theme');if(t==='dark'||(!t&&window.matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark');}catch(e){}})();
+</script>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    darkMode: 'class',
+    theme: { extend: {
+      fontFamily: { sans: ['Cairo', 'Tahoma', 'sans-serif'] },
+      colors: {
+        navy: { 50:'#eef3fb',100:'#d6e1f3',200:'#adc2e6',300:'#7b9bd3',400:'#4b70b8',500:'#2f529a',600:'#22407d',700:'#1a3263',800:'#12244a',900:'#0b1b3a',950:'#060f22' },
+        gold: { 50:'#fcf8e8',100:'#f8eec4',200:'#f1dc89',300:'#e8c75a',400:'#d4af37',500:'#bf9628',600:'#9c7520',700:'#78581d',800:'#5f461d',900:'#4f3a1c' }
+      },
+      boxShadow: { glow: '0 10px 40px -10px rgba(212,175,55,.45)' }
+    } }
+  };
+</script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<style>
+  html, body { font-family: 'Cairo', Tahoma, sans-serif; }
+  body { -webkit-tap-highlight-color: transparent; }
+  .glass { backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+  .gold-text { background: linear-gradient(135deg,#f1dc89,#d4af37 45%,#9c7520); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .scroll-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+  .scroll-thin::-webkit-scrollbar-thumb { background: rgba(127,127,127,.35); border-radius: 9px; }
+  .modal { animation: fadeIn .18s ease; }
+  .modal-card { animation: popIn .22s cubic-bezier(.2,.9,.3,1.2); }
+  @keyframes fadeIn { from { opacity: 0 } to { opacity: 1 } }
+  @keyframes popIn { from { opacity: 0; transform: translateY(12px) scale(.97) } to { opacity: 1; transform: none } }
+  .toast { animation: toastIn .3s ease; }
+  @keyframes toastIn { from { opacity: 0; transform: translateY(16px) } to { opacity: 1; transform: none } }
+  .bell-ring { animation: ring 2.4s ease-in-out infinite; transform-origin: top center; }
+  @keyframes ring { 0%,80%,100% { transform: rotate(0) } 84% { transform: rotate(14deg) } 88% { transform: rotate(-12deg) } 92% { transform: rotate(8deg) } 96% { transform: rotate(-4deg) } }
+  .pulse-dot { animation: pulse 1.6s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1 } 50% { opacity: .35 } }
+  input[type=date]::-webkit-calendar-picker-indicator { cursor: pointer; opacity: .7; }
+  .dark input[type=date]::-webkit-calendar-picker-indicator { filter: invert(1); }
+  [data-lucide] { width: 1.1em; height: 1.1em; }
+
+  /* ============ شهادة الضمان (ألوان HEX ثابتة لتوافق html2canvas) ============ */
+  .cert { width: 900px; background: #fffdf6; color: #0b1b3a; font-family: 'Cairo', Tahoma, sans-serif; direction: rtl; padding: 20px; position: relative; box-sizing: border-box; }
+  .cert * { box-sizing: border-box; letter-spacing: 0; }
+  .cert-frame { border: 3px solid #c9a227; padding: 6px; background: #fffdf6; }
+  .cert-inner { border: 1.5px solid #0b1b3a; position: relative; overflow: hidden; background: linear-gradient(180deg,#fffdf6 0%,#fbf6e6 100%); }
+  .cert-corner { position: absolute; width: 46px; height: 46px; border-color: #c9a227; border-style: solid; }
+  .cert-corner.tr { top: -24px; right: 10px; border-width: 3px 3px 0 0; }
+  .cert-corner.tl { top: -24px; left: 10px; border-width: 3px 0 0 3px; }
+  .cert-corner.br { bottom: 10px; right: 10px; border-width: 0 3px 3px 0; }
+  .cert-corner.bl { bottom: 10px; left: 10px; border-width: 0 0 3px 3px; }
+  .cert-watermark { position: absolute; top: 50%; left: 50%; width: 380px; height: 380px; margin: -190px 0 0 -190px; opacity: .045; }
+  .cert-body { position: relative; padding: 34px 48px 26px; }
+  .cert-corners { position: absolute; top: 34px; right: 10px; bottom: 0; left: 10px; pointer-events: none; }
+  .cert-head { display: flex; align-items: center; justify-content: space-between; }
+  .cert-brand { display: flex; align-items: center; gap: 14px; }
+  .cert-logo { width: 68px; height: 68px; border-radius: 18px; background: linear-gradient(135deg,#12244a,#0b1b3a); display: flex; align-items: center; justify-content: center; border: 2px solid #d4af37; }
+  .cert-store { font-size: 30px; font-weight: 900; line-height: 1.9; margin-bottom: -8px; color: #0b1b3a; }
+  .cert-store-en { font-size: 13px; font-weight: 700; color: #9c7520; direction: ltr; text-align: right; line-height: 1.3; }
+  .cert-serial-box { text-align: left; }
+  .cert-serial-label { font-size: 12px; color: #6b7280; font-weight: 600; text-align: left; line-height: 1.9; }
+  .cert-serial { direction: ltr; font-size: 20px; font-weight: 800; line-height: 1.9; color: #0b1b3a; background: #f8eec4; border: 1.5px dashed #c9a227; border-radius: 10px; padding: 0 14px; margin-top: 4px; display: inline-block; }
+  .cert-divider { height: 3px; margin: 20px 0 18px; background: linear-gradient(90deg,rgba(201,162,39,0),#c9a227 20%,#0b1b3a 50%,#c9a227 80%,rgba(201,162,39,0)); border-radius: 3px; }
+  .cert-title { text-align: center; font-size: 42px; font-weight: 900; color: #0b1b3a; line-height: 1.9; margin: -10px 0 -6px; }
+  .cert-title-en { text-align: center; direction: ltr; font-size: 14px; font-weight: 700; color: #9c7520; line-height: 1.9; }
+  .cert-intro { text-align: center; font-size: 15px; color: #374151; margin: 12px auto 20px; max-width: 640px; line-height: 1.9; }
+  .cert-grid { display: flex; flex-wrap: wrap; gap: 12px; }
+  .cert-field { width: calc(50% - 6px); background: #ffffff; border: 1px solid #ecdfb5; border-radius: 12px; padding: 10px 16px; }
+  .cert-field-label { font-size: 12px; color: #9c7520; font-weight: 700; line-height: 1.9; }
+  .cert-field-value { font-size: 18px; font-weight: 800; color: #0b1b3a; line-height: 1.9; word-break: break-word; }
+  .cert-ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+  .cert-status { margin: 20px auto 0; text-align: center; }
+  .cert-status span { display: inline-block; font-size: 20px; font-weight: 900; line-height: 1.9; padding: 4px 34px; border-radius: 999px; }
+  .cert-status .ok { background: #e7f8ef; color: #047857; border: 2px solid #10b981; }
+  .cert-status .bad { background: #fdecec; color: #b91c1c; border: 2px solid #ef4444; }
+  .cert-bottom { display: flex; align-items: flex-start; justify-content: space-between; gap: 22px; margin-top: 22px; }
+  .cert-qr { width: 150px; text-align: center; flex-shrink: 0; }
+  .cert-qr-box { width: 132px; height: 132px; margin: 0 auto; padding: 8px; background: #ffffff; border: 2px solid #0b1b3a; border-radius: 12px; }
+  .cert-qr-box img { width: 112px; height: 112px; display: block; }
+  .cert-qr-cap { direction: ltr; font-size: 12px; font-weight: 800; color: #0b1b3a; margin-top: 6px; }
+  .cert-terms { flex: 1; background: #ffffff; border: 1px solid #ecdfb5; border-radius: 12px; padding: 12px 18px; }
+  .cert-terms-title { font-size: 14px; font-weight: 900; color: #0b1b3a; line-height: 1.9; }
+  .cert-terms ol { margin: 0; padding: 0; list-style: none; }
+  .cert-terms li { font-size: 12px; color: #374151; line-height: 1.9; }
+  .cert-terms li b { color: #9c7520; font-weight: 900; }
+  .cert-seal-wrap { width: 160px; text-align: center; flex-shrink: 0; }
+  .cert-seal { width: 132px; height: 132px; margin: 0 auto; border-radius: 50%; border: 3px double #b91c1c; color: #b91c1c; display: flex; flex-direction: column; align-items: center; justify-content: center; transform: rotate(-12deg); background: rgba(185,28,28,.03); }
+  .cert-seal-inner { width: 108px; height: 108px; border-radius: 50%; border: 1.5px solid #b91c1c; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .cert-seal .s1 { font-size: 17px; font-weight: 900; line-height: 1.3; }
+  .cert-seal .s2 { font-size: 11px; font-weight: 800; line-height: 1.4; }
+  .cert-seal .s3 { font-size: 10px; font-weight: 700; direction: ltr; line-height: 1.4; }
+  .cert-owner { font-size: 13px; font-weight: 700; color: #374151; margin-top: 10px; line-height: 1.6; }
+  .cert-owner b { display: block; font-size: 17px; font-weight: 900; color: #0b1b3a; line-height: 1.9; }
+  .cert-foot { background: linear-gradient(90deg,#0b1b3a,#1a3263,#0b1b3a); color: #f1dc89; display: flex; align-items: center; justify-content: space-between; padding: 4px 26px; font-size: 13px; font-weight: 700; line-height: 1.9; }
+  .cert-foot .ltr { direction: ltr; }
+</style>
+</head>
+
+<body class="min-h-screen bg-slate-100 text-slate-800 dark:bg-navy-950 dark:text-slate-100 transition-colors">
+
+<!-- ===================== شاشة القفل ===================== -->
+<div id="lockScreen" class="hidden fixed inset-0 z-[100] flex items-center justify-center p-4 bg-gradient-to-br from-navy-950 via-navy-900 to-navy-800">
+  <div class="absolute inset-0 opacity-20" style="background-image:radial-gradient(circle at 20% 20%,#d4af37 0,transparent 35%),radial-gradient(circle at 80% 80%,#22d3ee 0,transparent 35%)"></div>
+  <form id="lockForm" class="relative w-full max-w-sm rounded-3xl bg-white/10 glass border border-white/15 p-8 text-center shadow-2xl">
+    <div class="mx-auto w-20 h-20 rounded-2xl bg-navy-900 border-2 border-gold-400 flex items-center justify-center shadow-glow">
+      <svg viewBox="0 0 64 64" class="w-12 h-12"><path d="M32 6l20 8v15c0 14-9 23-20 28C21 52 12 43 12 29V14z" fill="#d4af37"/><path d="M23 31l7 7 12-13" stroke="#0b1b3a" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <h1 class="mt-5 text-3xl font-black gold-text">ثقة ستور</h1>
+    <p class="text-slate-300 text-sm mt-1">لوحة إدارة الاشتراكات والضمانات</p>
+    <div class="relative mt-6">
+      <input id="lockPass" type="password" autocomplete="current-password" placeholder="كلمة المرور" class="w-full rounded-xl bg-white/10 border border-white/20 text-white placeholder-slate-400 px-4 py-3 text-center focus:outline-none focus:ring-2 focus:ring-gold-400">
+    </div>
+    <p id="lockErr" class="hidden text-rose-300 text-sm mt-2">كلمة المرور غير صحيحة</p>
+    <button class="mt-4 w-full rounded-xl bg-gradient-to-l from-gold-400 to-gold-500 text-navy-950 font-extrabold py-3 hover:brightness-110 transition flex items-center justify-center gap-2"><i data-lucide="lock-open"></i> دخول</button>
+    <p class="text-slate-400 text-xs mt-5">بإشراف المالك: محمد هيثم</p>
+  </form>
+</div>
+
+<!-- ===================== الهيدر ===================== -->
+<header class="sticky top-0 z-40 bg-white/80 dark:bg-navy-900/80 glass border-b border-slate-200 dark:border-white/10">
+  <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center gap-3">
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="w-11 h-11 shrink-0 rounded-xl bg-navy-900 border-2 border-gold-400 flex items-center justify-center shadow-glow">
+        <svg viewBox="0 0 64 64" class="w-7 h-7"><path d="M32 6l20 8v15c0 14-9 23-20 28C21 52 12 43 12 29V14z" fill="#d4af37"/><path d="M23 31l7 7 12-13" stroke="#0b1b3a" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="min-w-0 leading-tight">
+        <div class="text-lg sm:text-xl font-black truncate"><span class="text-navy-900 dark:text-white">ثقة</span> <span class="gold-text">ستور</span></div>
+        <div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Thiqa Store · بإشراف محمد هيثم</div>
+      </div>
+    </div>
+    <div class="flex-1"></div>
+    <div class="flex items-center gap-1.5 sm:gap-2">
+      <!-- الجرس -->
+      <div class="relative">
+        <button id="bellBtn" class="relative w-10 h-10 rounded-xl flex items-center justify-center hover:bg-slate-100 dark:hover:bg-white/10 transition" title="التنبيهات">
+          <span id="bellIcon"><i data-lucide="bell" class="!w-5 !h-5"></i></span>
+          <span id="bellBadge" class="hidden absolute -top-0.5 -left-0.5 min-w-[20px] h-5 px-1 rounded-full bg-rose-500 text-white text-[11px] font-bold flex items-center justify-center ring-2 ring-white dark:ring-navy-900"></span>
+        </button>
+        <div id="bellMenu" class="hidden absolute left-0 mt-2 w-[min(92vw,380px)] rounded-2xl bg-white dark:bg-navy-800 border border-slate-200 dark:border-white/10 shadow-2xl overflow-hidden">
+          <div class="px-4 py-3 border-b border-slate-100 dark:border-white/10 flex items-center justify-between">
+            <span class="font-bold flex items-center gap-2"><i data-lucide="bell-ring" class="text-amber-500"></i> تنبيهات الانتهاء</span>
+            <span class="text-xs text-slate-500">خلال 3 أيام أو اليوم</span>
+          </div>
+          <div id="bellList" class="max-h-[60vh] overflow-y-auto scroll-thin divide-y divide-slate-100 dark:divide-white/5"></div>
+        </div>
+      </div>
+      <button id="themeBtn" class="w-10 h-10 rounded-xl flex items-center justify-center hover:bg-slate-100 dark:hover:bg-white/10 transition" title="تبديل الوضع">
+        <i data-lucide="moon" class="dark:hidden !w-5 !h-5"></i><i data-lucide="sun" class="hidden dark:block !w-5 !h-5 text-gold-300"></i>
+      </button>
+      <button id="settingsBtn" class="w-10 h-10 rounded-xl flex items-center justify-center hover:bg-slate-100 dark:hover:bg-white/10 transition" title="الإعدادات والنسخ الاحتياطي">
+        <i data-lucide="settings" class="!w-5 !h-5"></i>
+      </button>
+      <button id="lockNowBtn" class="hidden w-10 h-10 rounded-xl items-center justify-center hover:bg-slate-100 dark:hover:bg-white/10 transition" title="قفل اللوحة">
+        <i data-lucide="lock" class="!w-5 !h-5"></i>
+      </button>
+      <button id="addBtn" class="h-10 px-3 sm:px-4 rounded-xl bg-gradient-to-l from-navy-800 to-navy-900 dark:from-gold-400 dark:to-gold-500 text-white dark:text-navy-950 font-bold flex items-center gap-2 shadow-lg hover:brightness-110 transition">
+        <i data-lucide="user-plus" class="!w-5 !h-5"></i><span class="hidden sm:inline">مشترك جديد</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main class="max-w-7xl mx-auto px-3 sm:px-6 py-6 pb-24">
+
+  <!-- ===================== الإحصائيات ===================== -->
+  <section id="stats" class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"></section>
+
+  <!-- ===================== أدوات البحث والفلترة ===================== -->
+  <section class="mt-6 rounded-2xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-white/10 p-3 sm:p-4 shadow-sm">
+    <div class="flex flex-col lg:flex-row gap-3">
+      <div class="relative flex-1">
+        <i data-lucide="search" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+        <input id="search" type="search" placeholder="ابحث بالاسم، البريد الإلكتروني، أو معرف الإنستغرام..." class="w-full rounded-xl bg-slate-50 dark:bg-navy-950 border border-slate-200 dark:border-white/10 pr-10 pl-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-gold-400">
+      </div>
+      <div class="flex gap-2">
+        <select id="catFilter" class="flex-1 lg:w-48 rounded-xl bg-slate-50 dark:bg-navy-950 border border-slate-200 dark:border-white/10 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-gold-400"></select>
+        <select id="sortSel" class="flex-1 lg:w-44 rounded-xl bg-slate-50 dark:bg-navy-950 border border-slate-200 dark:border-white/10 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-gold-400">
+          <option value="ending">الأقرب انتهاءً</option>
+          <option value="newest">الأحدث إضافة</option>
+          <option value="name">الاسم (أ - ي)</option>
+        </select>
+      </div>
+    </div>
+    <div id="statusChips" class="flex flex-wrap gap-2 mt-3"></div>
+  </section>
+
+  <!-- ===================== قائمة المشتركين ===================== -->
+  <div class="flex items-center justify-between mt-6 mb-3">
+    <h2 class="font-extrabold text-lg flex items-center gap-2"><i data-lucide="users" class="text-gold-500"></i> المشتركون</h2>
+    <span id="resultCount" class="text-sm text-slate-500 dark:text-slate-400"></span>
+  </div>
+  <section id="list" class="grid sm:grid-cols-2 xl:grid-cols-3 gap-4"></section>
+  <div id="empty" class="hidden text-center py-16 rounded-2xl border-2 border-dashed border-slate-300 dark:border-white/10">
+    <div class="mx-auto w-16 h-16 rounded-2xl bg-gold-100 dark:bg-gold-400/10 text-gold-600 flex items-center justify-center"><i data-lucide="inbox" class="!w-8 !h-8"></i></div>
+    <p id="emptyText" class="mt-4 font-bold">لا يوجد مشتركون بعد</p>
+    <button id="emptyAdd" class="mt-4 px-5 py-2.5 rounded-xl bg-navy-900 dark:bg-gold-400 text-white dark:text-navy-950 font-bold inline-flex items-center gap-2"><i data-lucide="plus"></i> أضف أول مشترك</button>
+  </div>
+</main>
+
+<footer class="text-center text-xs text-slate-500 dark:text-slate-500 pb-6">© <span id="year"></span> ثقة ستور — Thiqa Store · البيانات محفوظة محلياً على هذا الجهاز، احرص على أخذ نسخة احتياطية دورياً.</footer>
+
+<!-- ===================== نافذة إضافة / تعديل ===================== -->
+<div id="formModal" class="modal hidden fixed inset-0 z-50 bg-navy-950/60 glass items-end sm:items-center justify-center p-0 sm:p-4">
+  <form id="subForm" class="modal-card w-full sm:max-w-2xl max-h-[94vh] overflow-y-auto scroll-thin rounded-t-3xl sm:rounded-3xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-white/10 shadow-2xl" novalidate>
+    <div class="sticky top-0 z-10 bg-white/95 dark:bg-navy-900/95 glass px-5 sm:px-6 py-4 border-b border-slate-100 dark:border-white/10 flex items-center justify-between">
+      <h3 id="formTitle" class="text-lg font-extrabold flex items-center gap-2"><i data-lucide="user-plus" class="text-gold-500"></i> مشترك جديد</h3>
+      <button type="button" data-close class="w-9 h-9 rounded-xl hover:bg-slate-100 dark:hover:bg-white/10 flex items-center justify-center"><i data-lucide="x"></i></button>
+    </div>
+    <div class="p-5 sm:p-6 grid sm:grid-cols-2 gap-4">
+      <input type="hidden" id="fId">
+      <label class="block sm:col-span-2">
+        <span class="text-sm font-bold">اسم المشترك <span class="text-rose-500">*</span></span>
+        <input id="fName" required class="mt-1 w-full rounded-xl bg-slate-50 dark:bg-navy-950 border border-slate-200 dark:border-white/10 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-gold-400" placeholder="مثال: أحمد علي">
+      </label>
+      <label class="block">
+        <span class="text-sm font-bold">البريد الإلكتروني / الحساب المفعل</span>
+        <input id="fEmail" dir="ltr" class="mt-1 w-full text-left rounded-xl bg-slate-50 dark:bg-navy-950 border border-slate-200 dark:border-white/10 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-gold-400" placeholder="name@gmail.com">
+      </label>
+      <label class="block">
+        <span class="text-sm font-bold">معرف الإنستغرام</span>
+        <div class="relative mt-1" dir="ltr">
+          <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold">@</span>
+          <input id="fInsta" dir="ltr" class="w-full text-left rounded-xl bg-slate-50 dark:bg-navy-950 border border-slate-200 dark:border-white/10 pl-8 pr-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-gold-400" placeholder="username">
+        </div>
+      </label>
+
+      <div class="sm:col-span-2">
+        <span class="text-sm font-bold">نوع الاشتراك <span class="text-rose-500">*</span></span>
+        <div id="catChips" class="mt-2 flex flex-wrap gap-2"></div>
+        <div id="newCatRow" class="hidden mt-2 flex gap-2">
+          <input id="newCatInput" class="flex-1 rounded-xl bg-slate-50 dark:bg-navy-950 border border-slate-200 dark:border-white/10 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-gold-400" placeholder="اسم الصنف الجديد (مثال: Spotify)">
+          <button type="button" id="newCatSave" class="px-4 rounded-xl bg-emerald-600 text-white font-bold">إضافة</button>
+        </div>
+      </div>
+
+      <label class="block">
+        <span class="text-sm font-bold">تاريخ التفعيل <span class="text-rose-500">*</span></span>
+        <input id="fStart" type="date" required class="mt-1 w-full rounded-xl bg-slate-50 dark:bg-navy-950 border border-slate-200 dark:border-white/10 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-gold-400">
+      </label>
+      <label class="block">
+        <span class="text-sm font-bold">تاريخ انتهاء الضمان <span class="text-rose-500">*</span></span>
+        <input id="fEnd" type="date" required class="mt-1 w-full rounded-xl bg-slate-50 dark:bg-navy-950 border border-slate-200 dark:border-white/10 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-gold-400">
+      </label>
+      <div class="sm:col-span-2">
+        <span class="text-sm font-bold">مدة الضمان</span>
+        <div id="durBtns" class="mt-2 grid grid-cols-5 gap-2">
+          <button type="button" data-months="1" class="dur">شهر</button>
+          <button type="button" data-months="3" class="dur">3 أشهر</button>
+          <button type="button" data-months="6" class="dur">6 أشهر</button>
+          <button type="button" data-months="12" class="dur">سنة</button>
+          <button type="button" data-months="0" class="dur">يدوي</button>
+        </div>
+        <p id="durHint" class="text-xs text-slate-500 dark:text-slate-400 mt-2"></p>
+      </div>
+
+      <label class="block">
+        <span class="text-sm font-bold">السعر</span>
+        <div class="mt-1 flex gap-2">
+          <input id="fPrice" type="number" min="0" step="any" inputmode="decimal" class="flex-1 min-w-0 rounded-xl bg-slate-50 dark:bg-navy-950 border border-slate-200 dark:border-white/10 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-gold-400" placeholder="0">
+          <select id="fCurrency" class="rounded-xl bg-slate-50 dark:bg-navy-950 border border-slate-200 dark:border-white/10 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-gold-400">
+            <option value="IQD">دينار عراقي</option>
+            <option value="USD">دولار $</option>
+          </select>
+        </div>
+      </label>
+      <label class="block">
+        <span class="text-sm font-bold">ملاحظات إضافية</span>
+        <input id="fNotes" class="mt-1 w-full rounded-xl bg-slate-50 dark:bg-navy-950 border border-slate-200 dark:border-white/10 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-gold-400" placeholder="أي تفاصيل إضافية...">
+      </label>
+      <p id="formErr" class="hidden sm:col-span-2 text-sm text-rose-600 bg-rose-50 dark:bg-rose-500/10 rounded-xl px-3 py-2"></p>
+    </div>
+    <div class="sticky bottom-0 bg-white/95 dark:bg-navy-900/95 glass px-5 sm:px-6 py-4 border-t border-slate-100 dark:border-white/10 flex gap-3">
+      <button class="flex-1 rounded-xl bg-gradient-to-l from-gold-400 to-gold-500 text-navy-950 font-extrabold py-3 hover:brightness-110 transition flex items-center justify-center gap-2"><i data-lucide="save"></i> حفظ</button>
+      <button type="button" data-close class="px-6 rounded-xl border border-slate-200 dark:border-white/15 font-bold hover:bg-slate-50 dark:hover:bg-white/5">إلغاء</button>
+    </div>
+  </form>
+</div>
+
+<!-- ===================== نافذة شهادة الضمان ===================== -->
+<div id="certModal" class="modal hidden fixed inset-0 z-50 bg-navy-950/70 glass items-center justify-center p-2 sm:p-4">
+  <div class="modal-card w-full max-w-4xl max-h-[96vh] flex flex-col rounded-3xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-white/10 shadow-2xl overflow-hidden">
+    <div class="px-4 sm:px-6 py-3 border-b border-slate-100 dark:border-white/10 flex items-center justify-between gap-2">
+      <h3 class="font-extrabold flex items-center gap-2"><i data-lucide="award" class="text-gold-500"></i> معاينة شهادة الضمان</h3>
+      <button type="button" data-close class="w-9 h-9 rounded-xl hover:bg-slate-100 dark:hover:bg-white/10 flex items-center justify-center"><i data-lucide="x"></i></button>
+    </div>
+    <div class="flex-1 overflow-y-auto scroll-thin p-3 sm:p-5 bg-slate-100 dark:bg-navy-950">
+      <div id="certBox" class="relative w-full overflow-hidden rounded-xl shadow-xl">
+        <div id="certScaler" style="width:900px;transform-origin:top right;"></div>
+      </div>
+    </div>
+    <div class="px-4 sm:px-6 py-3 border-t border-slate-100 dark:border-white/10 flex flex-wrap gap-2">
+      <button id="certDownload" class="flex-1 min-w-[160px] rounded-xl bg-gradient-to-l from-gold-400 to-gold-500 text-navy-950 font-extrabold py-3 flex items-center justify-center gap-2 hover:brightness-110"><i data-lucide="download"></i> تحميل صورة PNG</button>
+      <button id="certShare" class="hidden flex-1 min-w-[140px] rounded-xl bg-navy-900 dark:bg-white/10 text-white font-bold py-3 flex items-center justify-center gap-2"><i data-lucide="share-2"></i> مشاركة</button>
+      <button id="certRemind" class="flex-1 min-w-[140px] rounded-xl bg-gradient-to-l from-fuchsia-600 via-pink-500 to-orange-400 text-white font-bold py-3 flex items-center justify-center gap-2"><i data-lucide="instagram"></i> فتح إنستغرام الزبون</button>
+    </div>
+  </div>
+</div>
+<!-- حاوية مخفية لرسم الشهادة بالحجم الكامل عند التصدير -->
+<div id="captureHost" aria-hidden="true" style="position:fixed;top:0;left:-12000px;width:900px;pointer-events:none;"></div>
+
+<!-- ===================== نافذة الإعدادات ===================== -->
+<div id="settingsModal" class="modal hidden fixed inset-0 z-50 bg-navy-950/60 glass items-end sm:items-center justify-center p-0 sm:p-4">
+  <div class="modal-card w-full sm:max-w-xl max-h-[94vh] overflow-y-auto scroll-thin rounded-t-3xl sm:rounded-3xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-white/10 shadow-2xl">
+    <div class="sticky top-0 z-10 bg-white/95 dark:bg-navy-900/95 glass px-5 sm:px-6 py-4 border-b border-slate-100 dark:border-white/10 flex items-center justify-between">
+      <h3 class="text-lg font-extrabold flex items-center gap-2"><i data-lucide="settings" class="text-gold-500"></i> الإعدادات والبيانات</h3>
+      <button type="button" data-close class="w-9 h-9 rounded-xl hover:bg-slate-100 dark:hover:bg-white/10 flex items-center justify-center"><i data-lucide="x"></i></button>
+    </div>
+    <div class="p-5 sm:p-6 space-y-6">
+      <section>
+        <h4 class="font-extrabold mb-1 flex items-center gap-2"><i data-lucide="database-backup" class="text-emerald-500"></i> النسخ الاحتياطي والاستعادة</h4>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">البيانات محفوظة في متصفح هذا الجهاز فقط. نزّل نسخة احتياطية بانتظام.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <button id="exportJson" class="rounded-xl border border-slate-200 dark:border-white/10 py-3 font-bold hover:bg-slate-50 dark:hover:bg-white/5 flex items-center justify-center gap-2"><i data-lucide="file-down" class="text-navy-500 dark:text-cyan-300"></i> نسخة JSON</button>
+          <label class="cursor-pointer rounded-xl border border-slate-200 dark:border-white/10 py-3 font-bold hover:bg-slate-50 dark:hover:bg-white/5 flex items-center justify-center gap-2"><i data-lucide="file-up" class="text-amber-500"></i> استيراد JSON<input id="importJson" type="file" accept=".json,application/json" class="hidden"></label>
+          <button id="exportCsv" class="rounded-xl border border-slate-200 dark:border-white/10 py-3 font-bold hover:bg-slate-50 dark:hover:bg-white/5 flex items-center justify-center gap-2"><i data-lucide="sheet" class="text-emerald-500"></i> تصدير Excel</button>
+        </div>
+      </section>
+
+      <section>
+        <h4 class="font-extrabold mb-1 flex items-center gap-2"><i data-lucide="shield-check" class="text-gold-500"></i> قفل اللوحة بكلمة مرور</h4>
+        <p id="passState" class="text-xs text-slate-500 dark:text-slate-400 mb-3"></p>
+        <form id="passForm" class="grid sm:grid-cols-2 gap-2">
+          <input id="newPass" type="password" autocomplete="new-password" placeholder="كلمة المرور الجديدة" class="rounded-xl bg-slate-50 dark:bg-navy-950 border border-slate-200 dark:border-white/10 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-gold-400">
+          <input id="newPass2" type="password" autocomplete="new-password" placeholder="تأكيد كلمة المرور" class="rounded-xl bg-slate-50 dark:bg-navy-950 border border-slate-200 dark:border-white/10 px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-gold-400">
+          <button class="rounded-xl bg-navy-900 dark:bg-gold-400 text-white dark:text-navy-950 font-bold py-2.5">حفظ كلمة المرور</button>
+          <button type="button" id="removePass" class="rounded-xl border border-rose-300 text-rose-600 dark:border-rose-500/40 font-bold py-2.5">إلغاء القفل</button>
+        </form>
+      </section>
+
+      <section>
+        <h4 class="font-extrabold mb-1 flex items-center gap-2"><i data-lucide="tags" class="text-cyan-500"></i> الأصناف المخصصة</h4>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">الأصناف التي أضفتها بنفسك (يمكن إضافة المزيد من نموذج المشترك).</p>
+        <div id="customCatList" class="flex flex-wrap gap-2"></div>
+      </section>
+
+      <section class="rounded-2xl border border-rose-200 dark:border-rose-500/30 p-4">
+        <h4 class="font-extrabold text-rose-600 flex items-center gap-2"><i data-lucide="triangle-alert"></i> منطقة الخطر</h4>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-3">حذف جميع المشتركين نهائياً من هذا الجهاز.</p>
+        <button id="wipeAll" class="rounded-xl bg-rose-600 text-white font-bold px-4 py-2.5 flex items-center gap-2"><i data-lucide="trash-2"></i> حذف كل البيانات</button>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== نافذة التأكيد ===================== -->
+<div id="confirmModal" class="modal hidden fixed inset-0 z-[60] bg-navy-950/60 glass items-center justify-center p-4">
+  <div class="modal-card w-full max-w-sm rounded-3xl bg-white dark:bg-navy-900 border border-slate-200 dark:border-white/10 shadow-2xl p-6 text-center">
+    <div class="mx-auto w-14 h-14 rounded-2xl bg-rose-100 dark:bg-rose-500/15 text-rose-600 flex items-center justify-center"><i data-lucide="circle-alert" class="!w-7 !h-7"></i></div>
+    <h3 id="confirmTitle" class="mt-4 text-lg font-extrabold"></h3>
+    <p id="confirmText" class="mt-2 text-sm text-slate-500 dark:text-slate-400"></p>
+    <div class="mt-6 flex gap-3">
+      <button id="confirmYes" class="flex-1 rounded-xl bg-rose-600 text-white font-bold py-2.5">تأكيد</button>
+      <button id="confirmNo" class="flex-1 rounded-xl border border-slate-200 dark:border-white/15 font-bold py-2.5">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<!-- إشعارات Toast -->
+<div id="toasts" class="fixed bottom-4 inset-x-0 z-[110] flex flex-col items-center gap-2 px-4 pointer-events-none"></div>
+
+<script>
+'use strict';
+/* =====================================================================
+   ثقة ستور — نظام إدارة المشتركين والضمانات
+   يعمل بالكامل في المتصفح ويحفظ البيانات في LocalStorage
+   ===================================================================== */
+
+const STORE = { name: 'ثقة ستور', nameEn: 'Thiqa Store', owner: 'محمد هيثم' };
+const KEYS = { subs: 'thiqa_subs_v1', settings: 'thiqa_settings_v1', theme: 'thiqa_theme', session: 'thiqa_unlocked' };
+
+const DEFAULT_CATS = [
+  { name: 'Gemini', color: '#4285F4' },
+  { name: 'Claude', color: '#D97757' },
+  { name: 'ChatGPT', color: '#10A37F' },
+  { name: 'شاهد Shahid', color: '#00A99D' },
+  { name: 'Netflix', color: '#E50914' },
+  { name: 'Canva Pro', color: '#7D2AE8' },
+  { name: 'YouTube Premium', color: '#FF0033' }
+];
+const PALETTE = ['#0EA5E9', '#F59E0B', '#8B5CF6', '#EC4899', '#14B8A6', '#6366F1', '#84CC16', '#F97316', '#06B6D4', '#A855F7'];
+
+const STATUS = {
+  active:  { label: 'فعال',          pill: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300', bar: 'bg-gradient-to-l from-emerald-400 to-emerald-600', icon: 'circle-check' },
+  soon:    { label: 'قريب الانتهاء', pill: 'bg-amber-100 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300',         bar: 'bg-gradient-to-l from-amber-400 to-orange-500',  icon: 'clock-alert' },
+  expired: { label: 'منتهي',         pill: 'bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300',             bar: 'bg-gradient-to-l from-rose-400 to-rose-600',      icon: 'circle-x' }
+};
+
+/* ---------------- أدوات مساعدة ---------------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const icons = () => { try { window.lucide && lucide.createIcons(); } catch (e) {} };
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+
+const pad = n => String(n).padStart(2, '0');
+const toISO = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const parseISO = s => { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, (m || 1) - 1, d || 1); };
+const todayISO = () => toISO(new Date());
+const isISO = s => /^\d{4}-\d{2}-\d{2}$/.test(String(s || ''));
+const fmtDate = s => (isISO(s) ? s.replace(/-/g, '/') : '—');
+const diffDays = (a, b) => Math.round((parseISO(b) - parseISO(a)) / 86400000);
+function addMonths(iso, n) {
+  const d = parseISO(iso), day = d.getDate();
+  d.setDate(1); d.setMonth(d.getMonth() + n);
+  const last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+  d.setDate(Math.min(day, last));
+  return toISO(d);
+}
+function daysWord(n) {
+  n = Math.abs(n);
+  if (n === 1) return 'يوم واحد';
+  if (n === 2) return 'يومان';
+  if (n >= 3 && n <= 10) return `${n} أيام`;
+  return `${n} يوماً`;
+}
+function durationLabel(start, end) {
+  const names = { 1: 'شهر واحد', 2: 'شهران', 3: '3 أشهر', 6: '6 أشهر', 12: 'سنة كاملة', 24: 'سنتان' };
+  for (let m = 1; m <= 36; m++) if (addMonths(start, m) === end) return names[m] || (m <= 10 ? `${m} أشهر` : `${m} شهراً`);
+  return daysWord(diffDays(start, end));
+}
+function fmtPrice(s) {
+  if (s.price === '' || s.price == null || isNaN(Number(s.price))) return '';
+  const n = Number(s.price).toLocaleString('en-US', { maximumFractionDigits: 2 });
+  return s.currency === 'USD' ? `$${n}` : `${n} د.ع`;
+}
+const cleanInsta = v => String(v || '').trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/[/?#].*$/, '').replace(/^@+/, '').replace(/\s+/g, '');
+
+/* ---------------- التخزين ---------------- */
+function loadJSON(k, fb) { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? fb; } catch (e) { return fb; } }
+let subs = loadJSON(KEYS.subs, []);
+if (!Array.isArray(subs)) subs = [];
+let settings = Object.assign({ customCats: [], counter: 0, passHash: null }, loadJSON(KEYS.settings, {}));
+function save() {
+  try {
+    localStorage.setItem(KEYS.subs, JSON.stringify(subs));
+    localStorage.setItem(KEYS.settings, JSON.stringify(settings));
+  } catch (e) { toast('تعذّر الحفظ: مساحة التخزين ممتلئة', 'error'); }
+}
+
+/* ---------------- الأصناف ---------------- */
+function colorFor(name) { let h = 0; for (const c of String(name)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return PALETTE[h % PALETTE.length]; }
+function allCats() {
+  const list = [...DEFAULT_CATS, ...settings.customCats.map(n => ({ name: n, color: colorFor(n), custom: true }))];
+  subs.forEach(s => { if (s.category && !list.some(c => c.name === s.category)) list.push({ name: s.category, color: colorFor(s.category), custom: true }); });
+  return list;
+}
+const catColor = name => (allCats().find(c => c.name === name) || { color: colorFor(name) }).color;
+
+/* ---------------- الحالة ---------------- */
+function info(s) {
+  const days = diffDays(todayISO(), s.endDate);
+  const total = Math.max(1, diffDays(s.startDate, s.endDate));
+  const pct = Math.max(0, Math.min(100, (days / total) * 100));
+  const key = days < 0 ? 'expired' : days <= 3 ? 'soon' : 'active';
+  return { days, total, pct, key };
+}
+function remainingText(days) {
+  if (days > 0) return `متبقي ${daysWord(days)}`;
+  if (days === 0) return 'ينتهي اليوم';
+  return `انتهى منذ ${daysWord(days)}`;
+}
+
+/* ---------------- Toast ---------------- */
+function toast(msg, type = 'success') {
+  const map = { success: ['circle-check', 'bg-emerald-600'], error: ['circle-x', 'bg-rose-600'], info: ['info', 'bg-navy-800'] };
+  const [ic, bg] = map[type] || map.info;
+  const el = document.createElement('div');
+  el.className = `toast pointer-events-auto ${bg} text-white rounded-2xl shadow-2xl px-4 py-3 flex items-center gap-2 font-bold text-sm max-w-md`;
+  el.innerHTML = `<i data-lucide="${ic}"></i><span>${esc(msg)}</span>`;
+  $('#toasts').appendChild(el); icons();
+  setTimeout(() => { el.style.transition = 'opacity .3s'; el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3200);
+}
+
+/* ---------------- النوافذ ---------------- */
+function openModal(id) { const m = $('#' + id); m.classList.remove('hidden'); m.classList.add('flex'); document.body.style.overflow = 'hidden'; }
+function closeModal(id) {
+  const m = $('#' + id); m.classList.add('hidden'); m.classList.remove('flex');
+  if (!$$('.modal').some(x => !x.classList.contains('hidden'))) document.body.style.overflow = '';
+}
+$$('.modal').forEach(m => {
+  m.addEventListener('mousedown', e => { if (e.target === m) closeModal(m.id); });
+  $$('[data-close]', m).forEach(b => b.addEventListener('click', () => closeModal(m.id)));
+});
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  const open = $$('.modal').filter(x => !x.classList.contains('hidden')).pop();
+  if (open) closeModal(open.id); else $('#bellMenu').classList.add('hidden');
+});
+function confirmBox(title, text, yesLabel = 'تأكيد') {
+  return new Promise(res => {
+    $('#confirmTitle').textContent = title; $('#confirmText').textContent = text; $('#confirmYes').textContent = yesLabel;
+    openModal('confirmModal');
+    const done = v => { closeModal('confirmModal'); $('#confirmYes').onclick = $('#confirmNo').onclick = null; res(v); };
+    $('#confirmYes').onclick = () => done(true);
+    $('#confirmNo').onclick = () => done(false);
+  });
+}
+
+/* =====================================================================
+   العرض
+   ===================================================================== */
+const ui = { q: '', cat: 'all', status: 'all', sort: 'ending' };
+
+function renderStats() {
+  const c = { all: subs.length, active: 0, soon: 0, expired: 0 };
+  subs.forEach(s => c[info(s).key]++);
+  const cards = [
+    { k: 'all', label: 'إجمالي المشتركين', v: c.all, icon: 'users', grad: 'from-navy-700 to-navy-900', ring: 'ring-navy-400' },
+    { k: 'active', label: 'اشتراكات فعالة', v: c.active, icon: 'shield-check', grad: 'from-emerald-500 to-teal-600', ring: 'ring-emerald-400' },
+    { k: 'soon', label: 'قريبة الانتهاء (3 أيام أو أقل)', v: c.soon, icon: 'alarm-clock', grad: 'from-amber-400 to-orange-500', ring: 'ring-amber-400', alert: c.soon > 0 },
+    { k: 'expired', label: 'اشتراكات منتهية', v: c.expired, icon: 'shield-x', grad: 'from-rose-500 to-rose-700', ring: 'ring-rose-400' }
+  ];
+  $('#stats').innerHTML = cards.map(x => `
+    <button data-stat="${x.k}" class="text-right relative overflow-hidden rounded-2xl p-4 sm:p-5 bg-gradient-to-br ${x.grad} text-white shadow-lg hover:-translate-y-0.5 transition ${ui.status === x.k ? 'ring-4 ' + x.ring + ' ring-offset-2 ring-offset-slate-100 dark:ring-offset-navy-950' : ''} ${x.alert ? 'animate-[pulse_2.5s_ease-in-out_infinite]' : ''}">
+      <div class="absolute -left-6 -bottom-6 w-24 h-24 rounded-full bg-white/10"></div>
+      <div class="flex items-start justify-between gap-2">
+        <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center"><i data-lucide="${x.icon}" class="!w-5 !h-5"></i></div>
+        ${x.alert ? '<span class="text-[10px] font-bold bg-white/25 rounded-full px-2 py-0.5 flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-white pulse-dot"></span>تنبيه</span>' : ''}
+      </div>
+      <div class="mt-3 text-3xl sm:text-4xl font-black">${x.v}</div>
+      <div class="text-xs sm:text-sm font-semibold opacity-90 mt-0.5">${x.label}</div>
+    </button>`).join('');
+  $$('[data-stat]').forEach(b => b.onclick = () => { ui.status = b.dataset.stat; renderAll(); });
+}
+
+function renderFilters() {
+  const cats = allCats();
+  if (ui.cat !== 'all' && !cats.some(c => c.name === ui.cat)) ui.cat = 'all';
+  $('#catFilter').innerHTML = `<option value="all">كل الأصناف</option>` + cats.map(c => `<option value="${esc(c.name)}" ${ui.cat === c.name ? 'selected' : ''}>${esc(c.name)}</option>`).join('');
+  const chips = [['all', 'الكل', 'layers'], ['active', 'فعال', 'circle-check'], ['soon', 'قريب الانتهاء', 'clock-alert'], ['expired', 'منتهي', 'circle-x']];
+  $('#statusChips').innerHTML = chips.map(([k, l, ic]) => `
+    <button data-status="${k}" class="px-3.5 py-1.5 rounded-full text-sm font-bold flex items-center gap-1.5 border transition ${ui.status === k ? 'bg-navy-900 text-white border-navy-900 dark:bg-gold-400 dark:text-navy-950 dark:border-gold-400' : 'border-slate-200 dark:border-white/10 hover:bg-slate-50 dark:hover:bg-white/5'}"><i data-lucide="${ic}"></i>${l}</button>`).join('');
+  $$('[data-status]').forEach(b => b.onclick = () => { ui.status = b.dataset.status; renderAll(); });
+}
+
+function filtered() {
+  const q = ui.q.trim().toLowerCase().replace(/^@/, '');
+  let list = subs.filter(s => {
+    if (ui.cat !== 'all' && s.category !== ui.cat) return false;
+    if (ui.status !== 'all' && info(s).key !== ui.status) return false;
+    if (!q) return true;
+    return [s.name, s.email, s.instagram, s.serial, s.notes].some(v => String(v || '').toLowerCase().includes(q));
+  });
+  const by = {
+    ending: (a, b) => {
+      const ia = info(a), ib = info(b);
+      const rank = x => (x.days < 0 ? 1e6 - x.days : x.days); // المنتهية في الأسفل
+      return rank(ia) - rank(ib);
+    },
+    newest: (a, b) => (b.createdAt || 0) - (a.createdAt || 0),
+    name: (a, b) => a.name.localeCompare(b.name, 'ar')
+  };
+  return list.sort(by[ui.sort] || by.ending);
+}
+
+function cardHTML(s) {
+  const st = info(s), meta = STATUS[st.key], col = catColor(s.category), price = fmtPrice(s);
+  return `
+  <article class="group rounded-2xl bg-white dark:bg-navy-900 border ${st.key === 'soon' ? 'border-amber-300 dark:border-amber-500/40 shadow-[0_0_0_3px_rgba(245,158,11,.12)]' : 'border-slate-200 dark:border-white/10'} p-4 shadow-sm hover:shadow-xl transition flex flex-col">
+    <div class="flex items-center justify-between gap-2">
+      <span class="text-xs font-extrabold rounded-full px-2.5 py-1 truncate" style="background:${col}1f;color:${col}">${esc(s.category)}</span>
+      <span class="text-xs font-bold rounded-full px-2.5 py-1 flex items-center gap-1 ${meta.pill}"><i data-lucide="${meta.icon}"></i>${meta.label}</span>
+    </div>
+    <div class="mt-3 flex items-start gap-3">
+      <div class="w-11 h-11 shrink-0 rounded-xl flex items-center justify-center font-black text-lg text-white" style="background:linear-gradient(135deg,${col},#0b1b3a)">${esc((s.name || '?').trim().charAt(0))}</div>
+      <div class="min-w-0 flex-1">
+        <h3 class="font-extrabold text-base truncate">${esc(s.name)}</h3>
+        ${s.instagram ? `<a href="https://instagram.com/${encodeURIComponent(s.instagram)}" target="_blank" rel="noopener" dir="ltr" class="block text-right text-sm text-pink-600 dark:text-pink-400 hover:underline truncate">@${esc(s.instagram)}</a>` : ''}
+        ${s.email ? `<div dir="ltr" class="text-right text-xs text-slate-500 dark:text-slate-400 truncate">${esc(s.email)}</div>` : ''}
+      </div>
+    </div>
+    <div class="mt-3 grid grid-cols-2 gap-2 text-xs">
+      <div class="rounded-xl bg-slate-50 dark:bg-white/5 px-3 py-2"><div class="text-slate-500 dark:text-slate-400">التفعيل</div><div class="font-bold" dir="ltr" style="text-align:right">${fmtDate(s.startDate)}</div></div>
+      <div class="rounded-xl bg-slate-50 dark:bg-white/5 px-3 py-2"><div class="text-slate-500 dark:text-slate-400">انتهاء الضمان</div><div class="font-bold" dir="ltr" style="text-align:right">${fmtDate(s.endDate)}</div></div>
+    </div>
+    <div class="mt-3">
+      <div class="flex items-center justify-between text-xs mb-1.5">
+        <span class="font-bold ${st.key === 'expired' ? 'text-rose-600 dark:text-rose-400' : st.key === 'soon' ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400'}">${remainingText(st.days)}</span>
+        <span class="text-slate-400">${Math.round(st.pct)}%</span>
+      </div>
+      <div class="h-2.5 rounded-full bg-slate-100 dark:bg-white/10 overflow-hidden"><div class="h-full rounded-full ${meta.bar} transition-all" style="width:${st.key === 'expired' ? 100 : Math.max(3, st.pct)}%"></div></div>
+    </div>
+    ${(price || s.notes) ? `<div class="mt-3 flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 min-w-0">${price ? `<span class="shrink-0 font-bold text-navy-700 dark:text-gold-300 bg-gold-50 dark:bg-gold-400/10 rounded-lg px-2 py-0.5">${esc(price)}</span>` : ''}${s.notes ? `<span class="truncate">${esc(s.notes)}</span>` : ''}</div>` : ''}
+    <div class="mt-1 text-[11px] text-slate-400" dir="ltr" style="text-align:right">${esc(s.serial)}</div>
+    <div class="mt-auto pt-3 grid grid-cols-2 gap-2">
+      <button data-act="cert" data-id="${s.id}" class="rounded-xl bg-gradient-to-l from-gold-400 to-gold-500 text-navy-950 font-extrabold text-sm py-2 flex items-center justify-center gap-1.5 hover:brightness-110"><i data-lucide="award"></i> شهادة ضمان</button>
+      <button data-act="remind" data-id="${s.id}" class="rounded-xl bg-gradient-to-l from-fuchsia-600 via-pink-500 to-orange-400 text-white font-bold text-sm py-2 flex items-center justify-center gap-1.5 hover:brightness-110"><i data-lucide="instagram"></i> تذكير</button>
+      <button data-act="edit" data-id="${s.id}" class="rounded-xl border border-slate-200 dark:border-white/10 text-sm font-bold py-2 flex items-center justify-center gap-1.5 hover:bg-slate-50 dark:hover:bg-white/5"><i data-lucide="pencil"></i> تعديل</button>
+      <button data-act="del" data-id="${s.id}" class="rounded-xl border border-rose-200 dark:border-rose-500/30 text-rose-600 dark:text-rose-400 text-sm font-bold py-2 flex items-center justify-center gap-1.5 hover:bg-rose-50 dark:hover:bg-rose-500/10"><i data-lucide="trash-2"></i> حذف</button>
+    </div>
+  </article>`;
+}
+
+function renderList() {
+  const list = filtered();
+  $('#list').innerHTML = list.map(cardHTML).join('');
+  $('#resultCount').textContent = `${list.length} من ${subs.length}`;
+  const empty = list.length === 0;
+  $('#empty').classList.toggle('hidden', !empty);
+  $('#emptyText').textContent = subs.length ? 'لا توجد نتائج مطابقة للبحث أو الفلتر' : 'لا يوجد مشتركون بعد';
+  $('#emptyAdd').classList.toggle('hidden', subs.length > 0);
+}
+
+function renderBell() {
+  const due = subs.map(s => ({ s, i: info(s) })).filter(x => x.i.days >= 0 && x.i.days <= 3).sort((a, b) => a.i.days - b.i.days);
+  const badge = $('#bellBadge');
+  badge.textContent = due.length; badge.classList.toggle('hidden', !due.length); badge.classList.toggle('flex', !!due.length);
+  $('#bellIcon').classList.toggle('bell-ring', !!due.length);
+  $('#bellList').innerHTML = due.length ? due.map(({ s, i }) => `
+    <div class="px-4 py-3 flex items-center gap-3">
+      <div class="w-9 h-9 shrink-0 rounded-xl flex items-center justify-center ${i.days === 0 ? 'bg-rose-100 text-rose-600 dark:bg-rose-500/15' : 'bg-amber-100 text-amber-600 dark:bg-amber-500/15'}"><i data-lucide="${i.days === 0 ? 'alarm-clock-off' : 'alarm-clock'}"></i></div>
+      <div class="min-w-0 flex-1">
+        <div class="font-bold text-sm truncate">${esc(s.name)} <span class="text-xs font-semibold" style="color:${catColor(s.category)}">· ${esc(s.category)}</span></div>
+        <div class="text-xs ${i.days === 0 ? 'text-rose-600' : 'text-amber-600'} font-bold">${remainingText(i.days)} — <span dir="ltr">${fmtDate(s.endDate)}</span></div>
+      </div>
+      <button data-act="remind" data-id="${s.id}" class="shrink-0 rounded-lg bg-gradient-to-l from-fuchsia-600 to-orange-400 text-white text-xs font-bold px-2.5 py-1.5 flex items-center gap-1"><i data-lucide="send"></i> تذكير</button>
+    </div>`).join('')
+    : `<div class="px-4 py-10 text-center text-sm text-slate-500"><i data-lucide="bell-off" class="!w-8 !h-8 mx-auto mb-2 opacity-60"></i>لا توجد اشتراكات تنتهي قريباً</div>`;
+}
+
+function renderAll() { renderStats(); renderFilters(); renderList(); renderBell(); icons(); }
+
+/* ---------------- أحداث عامة ---------------- */
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const s = subs.find(x => x.id === b.dataset.id); if (!s) return;
+  ({ cert: openCert, remind: remind, edit: openForm, del: delSub })[b.dataset.act](s);
+});
+$('#search').addEventListener('input', e => { ui.q = e.target.value; renderList(); icons(); });
+$('#catFilter').addEventListener('change', e => { ui.cat = e.target.value; renderList(); icons(); });
+$('#sortSel').addEventListener('change', e => { ui.sort = e.target.value; renderList(); icons(); });
+$('#addBtn').onclick = () => openForm(null);
+$('#emptyAdd').onclick = () => openForm(null);
+$('#bellBtn').onclick = e => { e.stopPropagation(); $('#bellMenu').classList.toggle('hidden'); };
+document.addEventListener('click', e => { if (!e.target.closest('#bellMenu') && !e.target.closest('#bellBtn')) $('#bellMenu').classList.add('hidden'); });
+$('#themeBtn').onclick = () => {
+  const dark = document.documentElement.classList.toggle('dark');
+  localStorage.setItem(KEYS.theme, dark ? 'dark' : 'light');
+};
+
+/* =====================================================================
+   نموذج الإضافة والتعديل
+   ===================================================================== */
+const form = { cat: '', months: 1 };
+
+function renderCatChips() {
+  $('#catChips').innerHTML = allCats().map(c => `
+    <button type="button" data-cat="${esc(c.name)}" class="px-3 py-1.5 rounded-xl text-sm font-bold border-2 transition" style="${form.cat === c.name ? `background:${c.color};border-color:${c.color};color:#fff` : `border-color:${c.color}40;color:${c.color}`}">${esc(c.name)}</button>`).join('') +
+    `<button type="button" id="addCatChip" class="px-3 py-1.5 rounded-xl text-sm font-bold border-2 border-dashed border-slate-300 dark:border-white/20 text-slate-500 flex items-center gap-1"><i data-lucide="plus"></i> صنف جديد</button>`;
+  $$('[data-cat]', $('#catChips')).forEach(b => b.onclick = () => { form.cat = b.dataset.cat; renderCatChips(); });
+  $('#addCatChip').onclick = () => { $('#newCatRow').classList.toggle('hidden'); $('#newCatRow').classList.add('flex'); $('#newCatInput').focus(); };
+  icons();
+}
+function addCustomCat() {
+  const name = $('#newCatInput').value.trim().replace(/\s+/g, ' ');
+  if (!name) return;
+  if (!allCats().some(c => c.name.toLowerCase() === name.toLowerCase())) { settings.customCats.push(name); save(); }
+  form.cat = allCats().find(c => c.name.toLowerCase() === name.toLowerCase()).name;
+  $('#newCatInput').value = ''; $('#newCatRow').classList.add('hidden'); $('#newCatRow').classList.remove('flex');
+  renderCatChips(); toast(`تمت إضافة الصنف "${name}"`);
+}
+$('#newCatSave').onclick = addCustomCat;
+$('#newCatInput').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addCustomCat(); } });
+
+function setDuration(m) {
+  form.months = m;
+  $$('#durBtns .dur').forEach(b => {
+    const on = Number(b.dataset.months) === m;
+    b.className = `dur rounded-xl py-2 text-sm font-bold border-2 transition ${on ? 'bg-navy-900 border-navy-900 text-white dark:bg-gold-400 dark:border-gold-400 dark:text-navy-950' : 'border-slate-200 dark:border-white/10 hover:border-gold-400'}`;
+  });
+  if (m > 0 && isISO($('#fStart').value)) $('#fEnd').value = addMonths($('#fStart').value, m);
+  updateDurHint();
+}
+function updateDurHint() {
+  const a = $('#fStart').value, b = $('#fEnd').value;
+  $('#durHint').textContent = isISO(a) && isISO(b) && b >= a ? `المدة: ${durationLabel(a, b)} — ينتهي الضمان بتاريخ ${fmtDate(b)}` : '';
+}
+$$('#durBtns .dur').forEach(b => b.onclick = () => setDuration(Number(b.dataset.months)));
+$('#fStart').addEventListener('change', () => { if (form.months > 0) setDuration(form.months); else updateDurHint(); });
+$('#fEnd').addEventListener('input', () => { form.months = 0; setDuration(0); });
+$('#fInsta').addEventListener('blur', e => { e.target.value = cleanInsta(e.target.value); });
+$('#fInsta').addEventListener('input', e => { if (e.target.value.startsWith('@')) e.target.value = e.target.value.replace(/^@+/, ''); });
+
+function openForm(s) {
+  $('#formErr').classList.add('hidden');
+  $('#newCatRow').classList.add('hidden');
+  $('#formTitle').innerHTML = s ? '<i data-lucide="user-pen" class="text-gold-500"></i> تعديل بيانات المشترك' : '<i data-lucide="user-plus" class="text-gold-500"></i> مشترك جديد';
+  $('#fId').value = s ? s.id : '';
+  $('#fName').value = s ? s.name : '';
+  $('#fEmail').value = s ? s.email || '' : '';
+  $('#fInsta').value = s ? s.instagram || '' : '';
+  $('#fStart').value = s ? s.startDate : todayISO();
+  $('#fEnd').value = s ? s.endDate : '';
+  $('#fPrice').value = s && s.price !== '' && s.price != null ? s.price : '';
+  $('#fCurrency').value = s ? s.currency || 'IQD' : 'IQD';
+  $('#fNotes').value = s ? s.notes || '' : '';
+  form.cat = s ? s.category : '';
+  renderCatChips();
+  if (s) {
+    const m = [1, 3, 6, 12].find(m => addMonths(s.startDate, m) === s.endDate) || 0;
+    setDuration(m);
+  } else setDuration(1);
+  openModal('formModal');
+  setTimeout(() => $('#fName').focus(), 60);
+}
+
+$('#subForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const err = msg => { $('#formErr').textContent = msg; $('#formErr').classList.remove('hidden'); };
+  const data = {
+    name: $('#fName').value.trim(),
+    email: $('#fEmail').value.trim(),
+    instagram: cleanInsta($('#fInsta').value),
+    category: form.cat,
+    startDate: $('#fStart').value,
+    endDate: $('#fEnd').value,
+    price: $('#fPrice').value === '' ? '' : Number($('#fPrice').value),
+    currency: $('#fCurrency').value,
+    notes: $('#fNotes').value.trim()
+  };
+  if (!data.name) return err('يرجى إدخال اسم المشترك');
+  if (!data.category) return err('يرجى اختيار نوع الاشتراك');
+  if (!isISO(data.startDate)) return err('يرجى تحديد تاريخ التفعيل');
+  if (!isISO(data.endDate)) return err('يرجى تحديد تاريخ انتهاء الضمان أو اختيار مدة');
+  if (data.endDate < data.startDate) return err('تاريخ الانتهاء يجب أن يكون بعد تاريخ التفعيل');
+  if (data.email && !/^\S+@\S+\.\S+$/.test(data.email) && data.email.includes('@')) return err('صيغة البريد الإلكتروني غير صحيحة');
+
+  const id = $('#fId').value;
+  if (id) {
+    const s = subs.find(x => x.id === id);
+    Object.assign(s, data, { updatedAt: Date.now() });
+    toast('تم تحديث بيانات المشترك');
+  } else {
+    settings.counter = (settings.counter || 0) + 1;
+    subs.push({ id: uid(), serial: newSerial(), ...data, createdAt: Date.now() });
+    toast('تمت إضافة المشترك بنجاح');
+  }
+  save(); closeModal('formModal'); renderAll();
+});
+
+function newSerial() {
+  const year = new Date().getFullYear();
+  let n = settings.counter, serial;
+  do { serial = `THQ-${year}-${String(n).padStart(4, '0')}`; n++; } while (subs.some(s => s.serial === serial));
+  settings.counter = n - 1;
+  return serial;
+}
+
+async function delSub(s) {
+  if (!(await confirmBox('حذف المشترك؟', `سيتم حذف "${s.name}" نهائياً. لا يمكن التراجع.`, 'حذف'))) return;
+  subs = subs.filter(x => x.id !== s.id); save(); renderAll(); toast('تم حذف المشترك', 'info');
+}
+
+/* =====================================================================
+   التذكير عبر إنستغرام
+   ===================================================================== */
+function reminderText(s) {
+  const i = info(s);
+  let line;
+  if (i.days > 0) line = `نود تذكيرك بأن اشتراكك في ${s.category} سينتهي بتاريخ ${fmtDate(s.endDate)} (متبقي ${daysWord(i.days)}) ⏳`;
+  else if (i.days === 0) line = `نود تذكيرك بأن اشتراكك في ${s.category} ينتهي اليوم ${fmtDate(s.endDate)} ⏳`;
+  else line = `نود إعلامك بأن اشتراكك في ${s.category} قد انتهى بتاريخ ${fmtDate(s.endDate)} 📅`;
+  return `مرحباً ${s.name} 🌟
+
+${line}
+
+للتجديد والاستمرار بالخدمة دون انقطاع، راسلنا هنا مباشرة وسنقوم بالتفعيل فوراً 💙
+${s.serial ? `رقم الضمان: ${s.serial}\n` : ''}
+مع تحيات فريق ثقة ستور 🛡️
+Thiqa Store — بإشراف: ${STORE.owner}`;
+}
+function copyText(text) {
+  // نسخ متزامن لضمان العمل قبل فتح النافذة الجديدة
+  let ok = false;
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:-9999px;opacity:0';
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length);
+    ok = document.execCommand('copy'); ta.remove();
+  } catch (e) {}
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).catch(() => {});
+  return ok || !!(navigator.clipboard && window.isSecureContext);
+}
+function remind(s) {
+  const copied = copyText(reminderText(s));
+  if (!s.instagram) { toast(copied ? 'تم نسخ رسالة التذكير — لا يوجد معرف إنستغرام لهذا المشترك' : 'لا يوجد معرف إنستغرام', copied ? 'info' : 'error'); return; }
+  toast(copied ? 'تم نسخ رسالة التذكير ✓ الصقها وأرسلها في المحادثة' : 'تعذّر النسخ التلقائي، سيتم فتح الإنستغرام', copied ? 'success' : 'error');
+  window.open(`https://ig.me/m/${encodeURIComponent(s.instagram)}`, '_blank', 'noopener');
+}
+
+/* =====================================================================
+   شهادة الضمان
+   ===================================================================== */
+const SHIELD_SVG = (size, fill = '#d4af37', check = '#0b1b3a') => `<svg width="${size}" height="${size}" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><path d="M32 6l20 8v15c0 14-9 23-20 28C21 52 12 43 12 29V14z" fill="${fill}"/><path d="M23 31l7 7 12-13" stroke="${check}" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+function qrDataURL(text) {
+  if (typeof QRCode === 'undefined') return '';
+  const tmp = document.createElement('div');
+  try {
+    new QRCode(tmp, { text, width: 260, height: 260, colorDark: '#0b1b3a', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+    const c = tmp.querySelector('canvas');
+    return c ? c.toDataURL('image/png') : (tmp.querySelector('img') || {}).src || '';
+  } catch (e) { return ''; }
+}
+
+function certHTML(s) {
+  const i = info(s), valid = i.days >= 0;
+  const qr = qrDataURL(`THIQA STORE | WARRANTY ${s.serial} | VALID ${s.startDate} TO ${s.endDate}`);
+  const field = (label, value, ltr) => `<div class="cert-field"><div class="cert-field-label">${label}</div><div class="cert-field-value">${ltr ? `<span class="cert-ltr">${value}</span>` : value}</div></div>`;
+  return `
+  <div class="cert" id="certNode">
+    <div class="cert-frame"><div class="cert-inner">
+      <div class="cert-watermark">${SHIELD_SVG(380, '#0b1b3a', '#fffdf6')}</div>
+      <div class="cert-body">
+        <div class="cert-corners"><span class="cert-corner tr"></span><span class="cert-corner tl"></span><span class="cert-corner br"></span><span class="cert-corner bl"></span></div>
+        <div class="cert-head">
+          <div class="cert-brand">
+            <div class="cert-logo">${SHIELD_SVG(44)}</div>
+            <div><div class="cert-store">${STORE.name}</div><div class="cert-store-en">THIQA STORE</div></div>
+          </div>
+          <div class="cert-serial-box">
+            <div class="cert-serial-label">رقم الضمان التسلسلي</div>
+            <div class="cert-serial">${esc(s.serial)}</div>
+            <div class="cert-serial-label" style="margin-top:4px">تاريخ الإصدار: <span class="cert-ltr">${fmtDate(todayISO())}</span></div>
+          </div>
+        </div>
+        <div class="cert-divider"></div>
+        <div class="cert-title">شهادة ضمان رسمية</div>
+        <div class="cert-title-en">OFFICIAL WARRANTY CERTIFICATE</div>
+        <div class="cert-intro">يشهد متجر ثقة ستور بأن الاشتراك الموضّح أدناه مشمول بالضمان الكامل طوال المدة المحددة، وفق الشروط والأحكام المذكورة في هذه الشهادة.</div>
+        <div class="cert-grid">
+          ${field('اسم المشترك', esc(s.name))}
+          ${field('معرف الإنستغرام', s.instagram ? '@' + esc(s.instagram) : '—', true)}
+          ${field('البريد الإلكتروني / الحساب المفعل', esc(s.email || '—'), true)}
+          ${field('نوع الاشتراك', esc(s.category))}
+          ${field('تاريخ التفعيل', fmtDate(s.startDate), true)}
+          ${field('تاريخ انتهاء الضمان', fmtDate(s.endDate), true)}
+        </div>
+        <div class="cert-status">${valid
+          ? `<span class="ok">✓ ضمان فعّال ومعتمد — مدة الضمان: ${durationLabel(s.startDate, s.endDate)}</span>`
+          : `<span class="bad">✕ انتهت صلاحية هذا الضمان</span>`}</div>
+        <div class="cert-bottom">
+          <div class="cert-qr">
+            <div class="cert-qr-box">${qr ? `<img src="${qr}" alt="QR">` : ''}</div>
+            <div class="cert-qr-cap">${esc(s.serial)}</div>
+          </div>
+          <div class="cert-terms">
+            <div class="cert-terms-title">شروط الضمان</div>
+            <ol>
+              <li><b>1.</b> يسري الضمان من تاريخ التفعيل وحتى تاريخ انتهاء الضمان المذكور أعلاه.</li>
+              <li><b>2.</b> يشمل الضمان إصلاح الاشتراك أو استبداله عند توقف الخدمة لسبب لا يعود للمشترك.</li>
+              <li><b>3.</b> يسقط الضمان عند تغيير كلمة المرور أو بيانات الحساب أو مشاركته دون إذن المتجر.</li>
+              <li><b>4.</b> يُرجى الاحتفاظ بهذه الشهادة وإبراز رقم الضمان عند طلب أي خدمة.</li>
+            </ol>
+          </div>
+          <div class="cert-seal-wrap">
+            <div class="cert-seal"><div class="cert-seal-inner">
+              <div class="s2">ختم إلكتروني</div>
+              <div class="s1">ثقة ستور</div>
+              <div class="s2">ضمان معتمد</div>
+              <div class="s3">THIQA STORE</div>
+            </div></div>
+            <div class="cert-owner">بإشراف المالك<b>${STORE.owner}</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="cert-foot"><span>ثقة ستور — ثقتك أمانة لدينا</span><span class="ltr">Thiqa Store · ${esc(s.serial)}</span></div>
+    </div></div>
+  </div>`;
+}
+
+let certSub = null;
+function fitCert() {
+  const box = $('#certBox'), sc = $('#certScaler'), node = $('#certNode');
+  if (!node) return;
+  const scale = Math.min(1, box.clientWidth / 900);
+  sc.style.transform = `scale(${scale})`;
+  box.style.height = node.offsetHeight * scale + 'px';
+}
+function openCert(s) {
+  certSub = s;
+  $('#certScaler').innerHTML = certHTML(s);
+  $('#certRemind').classList.toggle('hidden', !s.instagram);
+  $('#certShare').classList.toggle('hidden', !(navigator.canShare && navigator.share));
+  openModal('certModal');
+  requestAnimationFrame(fitCert);
+  document.fonts && document.fonts.ready.then(fitCert);
+}
+window.addEventListener('resize', () => { if (!$('#certModal').classList.contains('hidden')) fitCert(); });
+
+async function renderCertCanvas() {
+  if (typeof html2canvas === 'undefined') throw new Error('html2canvas غير محمّلة — تحقق من الاتصال بالإنترنت');
+  const host = $('#captureHost');
+  host.innerHTML = certHTML(certSub);
+  const node = host.firstElementChild;
+  if (document.fonts) {
+    await Promise.all(['400', '600', '700', '800', '900'].map(w => document.fonts.load(`${w} 20px Cairo`, 'ثقة ستور')).concat(document.fonts.ready)).catch(() => {});
+  }
+  await Promise.all($$('img', node).map(img => (img.decode ? img.decode().catch(() => {}) : null)));
+  const sx = window.scrollX, sy = window.scrollY;
+  window.scrollTo(0, 0);
+  try {
+    return await html2canvas(node, {
+      scale: 3, useCORS: true, backgroundColor: '#fffdf6', logging: false,
+      width: node.offsetWidth, height: node.offsetHeight, windowWidth: 1280, scrollX: 0, scrollY: 0
+    });
+  } finally { window.scrollTo(sx, sy); host.innerHTML = ''; }
+}
+const certFileName = () => `ضمان-${certSub.serial}-${(certSub.name || '').replace(/[\\/:*?"<>|\s]+/g, '-')}.png`;
+
+$('#certDownload').onclick = async () => {
+  const btn = $('#certDownload'), html = btn.innerHTML;
+  btn.disabled = true; btn.innerHTML = '<i data-lucide="loader-circle" class="animate-spin"></i> جاري تجهيز الصورة...'; icons();
+  try {
+    const canvas = await renderCertCanvas();
+    const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
+    const url = URL.createObjectURL(blob);
+    const a = Object.assign(document.createElement('a'), { href: url, download: certFileName() });
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    toast('تم تحميل شهادة الضمان بدقة عالية');
+  } catch (e) { console.error(e); toast('تعذّر إنشاء الصورة: ' + e.message, 'error'); }
+  finally { btn.disabled = false; btn.innerHTML = html; icons(); }
+};
+$('#certShare').onclick = async () => {
+  try {
+    const canvas = await renderCertCanvas();
+    const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
+    const file = new File([blob], certFileName(), { type: 'image/png' });
+    if (navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: 'شهادة ضمان - ثقة ستور' });
+    else toast('المشاركة غير مدعومة على هذا المتصفح، استخدم التحميل', 'info');
+  } catch (e) { if (e.name !== 'AbortError') toast('تعذّرت المشاركة', 'error'); }
+};
+$('#certRemind').onclick = () => { if (certSub && certSub.instagram) window.open(`https://ig.me/m/${encodeURIComponent(certSub.instagram)}`, '_blank', 'noopener'); };
+
+/* =====================================================================
+   النسخ الاحتياطي والتصدير
+   ===================================================================== */
+function download(name, content, type) {
+  const url = URL.createObjectURL(new Blob([content], { type }));
+  const a = Object.assign(document.createElement('a'), { href: url, download: name });
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+$('#exportJson').onclick = () => {
+  const data = { app: 'thiqa-store', version: 1, exportedAt: new Date().toISOString(), subscribers: subs, settings: { customCats: settings.customCats, counter: settings.counter } };
+  download(`thiqa-backup-${todayISO()}.json`, JSON.stringify(data, null, 2), 'application/json');
+  toast('تم تنزيل النسخة الاحتياطية');
+};
+$('#importJson').addEventListener('change', async e => {
+  const file = e.target.files[0]; e.target.value = '';
+  if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    const list = Array.isArray(data) ? data : data.subscribers;
+    if (!Array.isArray(list)) throw new Error('bad');
+    const clean = list.filter(x => x && x.name && isISO(x.startDate) && isISO(x.endDate)).map(x => ({
+      id: x.id || uid(), serial: x.serial || '', name: String(x.name), email: x.email || '', instagram: cleanInsta(x.instagram),
+      category: x.category || 'غير محدد', startDate: x.startDate, endDate: x.endDate,
+      price: x.price === '' || x.price == null ? '' : Number(x.price), currency: x.currency === 'USD' ? 'USD' : 'IQD',
+      notes: x.notes || '', createdAt: x.createdAt || Date.now()
+    }));
+    if (!(await confirmBox('استعادة النسخة الاحتياطية؟', `سيتم استبدال البيانات الحالية (${subs.length} مشترك) بـ ${clean.length} مشترك من الملف.`, 'استعادة'))) return;
+    subs = clean;
+    if (data.settings) {
+      settings.customCats = [...new Set([...(settings.customCats || []), ...(data.settings.customCats || [])])];
+      settings.counter = Math.max(settings.counter || 0, data.settings.counter || 0);
+    }
+    subs.forEach(s => { if (!s.serial) { settings.counter++; s.serial = newSerial(); } });
+    save(); renderAll(); renderCustomCats(); toast(`تمت استعادة ${clean.length} مشترك بنجاح`);
+  } catch (err) { toast('الملف غير صالح أو تالف', 'error'); }
+});
+$('#exportCsv').onclick = () => {
+  const cell = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const head = ['رقم الضمان', 'الاسم', 'البريد الإلكتروني', 'إنستغرام', 'نوع الاشتراك', 'تاريخ التفعيل', 'تاريخ الانتهاء', 'المدة', 'الأيام المتبقية', 'الحالة', 'السعر', 'العملة', 'ملاحظات'];
+  const rows = subs.map(s => { const i = info(s); return [s.serial, s.name, s.email, s.instagram ? '@' + s.instagram : '', s.category, s.startDate, s.endDate, durationLabel(s.startDate, s.endDate), i.days, STATUS[i.key].label, s.price, s.currency === 'USD' ? 'دولار' : 'دينار عراقي', s.notes]; });
+  const csv = '﻿' + [head, ...rows].map(r => r.map(cell).join(',')).join('\r\n');
+  download(`thiqa-subscribers-${todayISO()}.csv`, csv, 'text/csv;charset=utf-8');
+  toast('تم تصدير ملف Excel (CSV)');
+};
+$('#wipeAll').onclick = async () => {
+  if (!(await confirmBox('حذف كل البيانات؟', 'سيتم حذف جميع المشتركين نهائياً. ننصح بتنزيل نسخة احتياطية أولاً.', 'حذف الكل'))) return;
+  subs = []; save(); renderAll(); toast('تم حذف جميع البيانات', 'info');
+};
+
+/* =====================================================================
+   الإعدادات وكلمة المرور
+   ===================================================================== */
+async function hashPass(p) {
+  const text = 'thiqa-store::' + p;
+  if (window.crypto && crypto.subtle) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+    return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+  let h = 5381; for (const c of text) h = ((h << 5) + h + c.charCodeAt(0)) | 0;
+  return 'x' + (h >>> 0).toString(16);
+}
+function renderCustomCats() {
+  const el = $('#customCatList');
+  el.innerHTML = settings.customCats.length ? settings.customCats.map(n => `
+    <span class="inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-sm font-bold" style="background:${colorFor(n)}1f;color:${colorFor(n)}">${esc(n)}
+      <button data-delcat="${esc(n)}" class="opacity-70 hover:opacity-100" title="حذف"><i data-lucide="x"></i></button></span>`).join('')
+    : '<span class="text-sm text-slate-400">لا توجد أصناف مخصصة بعد</span>';
+  $$('[data-delcat]', el).forEach(b => b.onclick = () => {
+    settings.customCats = settings.customCats.filter(n => n !== b.dataset.delcat); save(); renderCustomCats(); renderAll();
+  });
+  icons();
+}
+function renderPassState() {
+  $('#passState').textContent = settings.passHash ? '🔒 القفل مفعّل — سيُطلب إدخال كلمة المرور عند فتح اللوحة.' : '🔓 القفل غير مفعّل حالياً (اختياري).';
+  $('#removePass').classList.toggle('hidden', !settings.passHash);
+  $('#lockNowBtn').classList.toggle('hidden', !settings.passHash);
+  $('#lockNowBtn').classList.toggle('flex', !!settings.passHash);
+}
+$('#settingsBtn').onclick = () => { renderCustomCats(); renderPassState(); openModal('settingsModal'); };
+$('#passForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const a = $('#newPass').value, b = $('#newPass2').value;
+  if (a.length < 4) return toast('كلمة المرور يجب أن تكون 4 أحرف على الأقل', 'error');
+  if (a !== b) return toast('كلمتا المرور غير متطابقتين', 'error');
+  settings.passHash = await hashPass(a); save();
+  sessionStorage.setItem(KEYS.session, '1');
+  $('#newPass').value = $('#newPass2').value = '';
+  renderPassState(); toast('تم تفعيل قفل اللوحة');
+});
+$('#removePass').onclick = async () => {
+  if (!(await confirmBox('إلغاء قفل اللوحة؟', 'لن يُطلب إدخال كلمة مرور عند فتح اللوحة.', 'إلغاء القفل'))) return;
+  settings.passHash = null; save(); renderPassState(); toast('تم إلغاء القفل', 'info');
+};
+function showLock() {
+  $('#lockScreen').classList.remove('hidden'); $('#lockScreen').classList.add('flex');
+  $('#lockPass').value = ''; setTimeout(() => $('#lockPass').focus(), 50);
+}
+$('#lockNowBtn').onclick = () => { sessionStorage.removeItem(KEYS.session); showLock(); };
+$('#lockForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  if ((await hashPass($('#lockPass').value)) === settings.passHash) {
+    sessionStorage.setItem(KEYS.session, '1');
+    $('#lockScreen').classList.add('hidden'); $('#lockScreen').classList.remove('flex');
+    $('#lockErr').classList.add('hidden');
+  } else {
+    $('#lockErr').classList.remove('hidden');
+    $('#lockForm').animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-10px)' }, { transform: 'translateX(10px)' }, { transform: 'translateX(0)' }], { duration: 300 });
+  }
+});
+
+/* ---------------- التشغيل ---------------- */
+$('#year').textContent = new Date().getFullYear();
+if (settings.passHash && sessionStorage.getItem(KEYS.session) !== '1') showLock();
+renderPassState();
+renderAll();
+// تحديث الحالات تلقائياً عند تغيّر اليوم
+let lastDay = todayISO();
+setInterval(() => { if (todayISO() !== lastDay) { lastDay = todayISO(); renderAll(); } }, 60000);
+window.addEventListener('load', icons);
+</script>
+</body>
+</html>
